@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 6: OSI Layer 5 (Session Layer) Issues</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container"> <h1>Section 6: OSI Layer 5 (Session Layer) Issues</h1>
+    <p>The Session Layer (Layer 5) establishes, manages, and terminates connections (sessions) between applications. It handles tasks like authentication, authorization, and keeping track of dialog between applications. While direct "session breaks" under heavy load are hard to simulate in Packet Tracer, we can demonstrate the solutions: <strong>Load Balancing</strong> and <strong>Redundancy</strong>, which ensure service continuity even under high demand or single points of failure.</p>
+
+    <h2>Common Layer 5 Problems (and their solutions):</h2>
+    <ul>
+        <li><strong>Session Disconnections:</strong> Sessions dropping due to server overload, network instability, or aggressive timeout settings. (Addressed by Load Balancing and Redundancy)</li>
+        <li><strong>Authentication/Authorization Failures:</strong> Issues in establishing or maintaining user sessions due to authentication errors.</li>
+        <li><strong>Session Hijacking:</strong> Malicious actors taking over an active session. (Addressed by strong authentication and encryption from Layer 6/7)</li>
+        <li><strong>Service Interruption:</strong> A single server or gateway failure causing all active sessions to terminate. (Addressed by Redundancy)</li>
+    </ul>
+
+    <h2>Solutions Demonstrated:</h2>
+    <ol>
+        <li><strong>First Hop Redundancy Protocols (FHRP):</strong> Protocols like HSRP (Hot Standby Router Protocol) or VRRP (Virtual Router Redundancy Protocol) ensure that if one gateway (router) fails, another takes over seamlessly, preventing session interruptions due to network gateway failure.</li>
+        <li><strong>Server Redundancy:</strong> Using multiple servers to host the same application or content, ensuring that if one server fails, others can continue to serve requests, maintaining application session continuity. (Often combined with Load Balancers).</li>
+    </ol>
+    <hr>
+    <h2>Practical Scenario: Session Persistence Under High Load (Demonstrating Redundancy)</h2>
+    <p>This scenario aims to demonstrate how to ensure service continuity by using redundant gateways (routers) and multiple web servers to prevent session disconnections under heavy usage. It will show how single points of failure (e.g., a server or a router crashing) do not affect user sessions.</p>
+
+    <h3>Used Cisco Packet Tracer Devices:</h3>
+    <ul>
+        <li>2 Routers (e.g., 1941 Router) - Router0 and Router1. These will act as redundant gateways using HSRP (Hot Standby Router Protocol).</li>
+        <li>1 Switch (e.g., 2960 Switch) - To connect our devices.</li>
+        <li>2 Web Servers (Generic Server) - Web_Server0 and Web_Server1. These will serve the same web content.</li>
+        <li>1 PC (Generic PC) - The client PC attempting to access the website.</li>
+    </ul>
+    <h3>Step-by-Step Configuration and Simulation:</h3>
+
+    <h4>Step 1: Create the Topology</h4>
+    <ol>
+        <li>Open Cisco Packet Tracer.</li>
+        <li>Drag two "1941" Routers from "Network Devices" -> "Routers" onto the workspace (name them Router0 and Router1).</li>
+        <li>Drag one "2960" Switch from "Network Devices" -> "Switches" below the Routers.</li>
+        <li>From "End Devices" tab:
+            <ul>
+                <li>Drag two "Server" devices (These will be our Web Servers). Rename them "Web_Server0" and "Web_Server1".</li>
+                <li>Drag one "PC".</li>
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Step 2: Connect the Devices</h4>
+    <p>Select cables from the "Connections" tab (bottom left):</p>
+    <ol>
+        <li><strong>Between Router0 and Router1 (Redundancy Link):</strong> Select "Copper Cross-Over" cable (dashed line).
+            <ul>
+                <li>Connect Router0's GigabitEthernet0/1 port to Router1's GigabitEthernet0/1 port. (This link will be used for HSRP communication.)</li>
+            </ul>
+        </li>
+        <li><strong>From Routers to Switch:</strong> Select "Copper Straight-Through" cable (solid line).
+            <ul>
+                <li>Connect Router0's GigabitEthernet0/0 port to Switch's FastEthernet0/1 port.</li>
+                <li>Connect Router1's GigabitEthernet0/0 port to Switch's FastEthernet0/2 port.</li>
+            </ul>
+        </li>
+        <li><strong>From Switch to Servers and PC:</strong> Select "Copper Straight-Through" cable.
+            <ul>
+                <li>Connect Switch's FastEthernet0/3 port to Web_Server0.</li>
+                <li>Connect Switch's FastEthernet0/4 port to Web_Server1.</li>
+                <li>Connect Switch's FastEthernet0/5 port to PC.</li>
+            </ul>
+        </li>
+    </ol>
+    <p>(Wait a moment for the cables to turn green.)</p>
+    <p>Example: Devices connected with Straight-Through and Cross-Over cables.</p>
+    <img src="images/layer5_connections.png" alt="Packet Tracer Device Connections" style="max-width:100%; height:auto;">
+
+    <h4>Step 3: Configure IP Addresses</h4>
+    <p>We will use the <code>192.168.1.0/24</code> IP block. The virtual gateway IP will be <code>192.168.1.254</code>.</p>
+    <ol>
+        <li><strong>Configure Router0:</strong>
+            <p>Click on Router0 -> CLI tab.</p>
+            <pre>
+enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+ standby 1 ip 192.168.1.254       <span style="color: grey;">&lt;-- HSRP Virtual IP</span>
+ standby 1 priority 150          <span style="color: grey;">&lt;-- Higher priority (will be Active Router)</span>
+ standby 1 preempt               <span style="color: grey;">&lt;-- Take over if priority changes</span>
+ exit
+interface GigabitEthernet0/1      <span style="color: grey;">&lt;-- Port facing Router1</span>
+ ip address 10.0.0.1 255.255.255.252 <span style="color: grey;">&lt;-- Point-to-point link</span>
+ no shutdown
+ exit
+            </pre>
+        </li>
+        <li><strong>Configure Router1:</strong>
+            <p>Click on Router1 -> CLI tab.</p>
+            <pre>
+enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address 192.168.1.2 255.255.255.0
+ no shutdown
+ standby 1 ip 192.168.1.254       <span style="color: grey;">&lt;-- HSRP Virtual IP (same as Router0)</span>
+ standby 1 priority 100          <span style="color: grey;">&lt;-- Lower priority (will be Standby Router)</span>
+ exit
+interface GigabitEthernet0/1      <span style="color: grey;">&lt;-- Port facing Router0</span>
+ ip address 10.0.0.2 255.255.255.252 <span style="color: grey;">&lt;-- Point-to-point link</span>
+ no shutdown
+ exit
+            </pre>
+            <p>Ensure that GigabitEthernet0/0 ports on both Router0 and Router1 turn green. HSRP might take a moment to converge. You can check their status using the <code>show standby brief</code> command.</p>
+        </li>
+        <li><strong>Configure Web_Server0:</strong>
+            <p>Click on Web_Server0 -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.254</code> (HSRP Virtual IP)</li>
+                <li>DNS Server: (Leave blank, or enter the gateway IP, as we are not using a DNS server in this scenario).</li>
+            </ul>
+            <p>Example: Web_Server0 IP Configuration.</p>
+            <img src="images/layer5_web_server0_ip_config.png" alt="Web_Server0 IP Config" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Configure Web_Server1:</strong>
+            <p>Click on Web_Server1 -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.11</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.254</code> (HSRP Virtual IP)</li>
+                <li>DNS Server: (Leave blank or enter the gateway IP).</li>
+            </ul>
+            <p>Example: Web_Server1 IP Configuration.</p>
+            <img src="images/layer5_web_server1_ip_config.png" alt="Web_Server1 IP Config" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Configure PC:</strong>
+            <p>Click on PC -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.100</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.254</code> (HSRP Virtual IP)</li>
+                <li>DNS Server: (Leave blank or enter the gateway IP).</li>
+            </ul>
+            <p>Example: PC IP Configuration.</p>
+            <img src="images/layer5_pc_ip_config.png" alt="PC IP Config" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <h4>Step 4: Configure Web Services</h4>
+    <ol>
+        <li><strong>Configure HTTP Service on Web_Server0 and Web_Server1:</strong>
+            <ul>
+                <li>Click on each server -> Services tab -> HTTP.</li>
+                <li>Ensure both HTTP and HTTPS services are **On**.</li>
+                <li>Edit the <code>index.html</code> file:
+                    <ul>
+                        <li>For Web_Server0: <code>&lt;h1&gt;Bu Web Server 0'dan gelen iceriktir.&lt;/h1&gt;</code></li>
+                        <li>For Web_Server1: <code>&lt;h1&gt;Bu Web Server 1'den gelen iceriktir.&lt;/h1&gt;</code></li>
+                        <p>This allows you to see which server responds.</p>
+                    </ul>
+                </li>
+            </ul>
+            <p>Example: Web_Server0 HTTP Service Configuration.</p>
+            <img src="images/layer5_web_server0_http_config.png" alt="Web_Server0 HTTP Config" style="max-width:100%; height:auto;">
+            <p>Example: Web_Server1 HTTP Service Configuration.</p>
+            <img src="images/layer5_web_server1_http_config.png" alt="Web_Server1 HTTP Config" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <h4>Step 5: Basic Connectivity and HSRP Test (Verify Everything is Working)</h4>
+    <ol>
+        <li><strong>Check HSRP Status:</strong>
+            <ul>
+                <li>Click on Router0 -> CLI. Run <code>show standby brief</code>. You should see GigabitEthernet0/0's State as **Active**.</li>
+                <p>Example: Router0 HSRP Status (Active).</p>
+                <img src="images/layer5_router0_hsrp_active.png" alt="Router0 HSRP Active" style="max-width:100%; height:auto;">
+                <li>Click on Router1 -> CLI. Run <code>show standby brief</code>. You should see GigabitEthernet0/0's State as **Standby**.</li>
+                <p>Example: Router1 HSRP Status (Standby).</p>
+                <img src="images/layer5_router1_hsrp_standby.png" alt="Router1 HSRP Standby" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+        <li><strong>Ping Tests from PC:</strong>
+            <ul>
+                <li>Click on PC -> Desktop -> Command Prompt.</li>
+                <li><code>ping 192.168.1.254</code> (Virtual Gateway) - Should be successful.</li>
+                <li><code>ping 192.168.1.10</code> (Web_Server0) - Should be successful.</li>
+                <li><code>ping 192.168.1.11</code> (Web_Server1) - Should be successful.</li>
+                <p>Example: PC Ping Tests (Successful).</p>
+                <img src="images/layer5_pc_ping_success_initial.png" alt="PC Ping Success Initial" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+        <li><strong>Web Access Tests from PC:</strong>
+            <ul>
+                <li>From PC's Desktop tab, click on Web Browser.</li>
+                <li>In the address bar, type <code>http://192.168.1.10</code> and click Go. You should see content from Web Server 0.</li>
+                <p>Example: PC Web Browser Access to Web_Server0 (Successful).</p>
+                <img src="images/layer5_pc_web_access_server0.png" alt="PC Web Access Server0" style="max-width:100%; height:auto;">
+                <li>In the address bar, type <code>http://192.168.1.11</code> and click Go. You should see content from Web Server 1.</li>
+                <p>Example: PC Web Browser Access to Web_Server1 (Successful).</p>
+                <img src="images/layer5_pc_web_access_server1.png" alt="PC Web Access Server1" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Step 6: Simulate Problem (Gateway Failure and Resolution)</h4>
+    <p>In this scenario, we will simulate the Active Gateway (Router0) going out of service to demonstrate how HSRP takes over and prevents session interruptions.</p>
+    <ol>
+        <li><strong>Scenario: Active Router (Router0) Fails</strong>
+            <ul>
+                <li>Click on Router0 -> Physical tab.</li>
+                <li>Turn the **Power** switch to **Off** (it will turn red). This simulates Router0 crashing or losing power.</li>
+                <p>Example: Router0 Power Off.</p>
+                <img src="images/layer5_router0_power_off.png" alt="Router0 Power Off" style="max-width:100%; height:auto;">
+                <li>You will see the cables originating from Router0 turn red in the Packet Tracer topology.</li>
+            </ul>
+        </li>
+        <li><strong>Observe HSRP Failover:</strong>
+            <ul>
+                <li>Click on Router1 -> CLI. Run <code>show standby brief</code>. You should now see GigabitEthernet0/0's State as **Active**. This indicates Router1 has taken over the role.</li>
+                <p>Example: Router1 HSRP Status (Active after failover).</p>
+                <img src="images/layer5_router1_hsrp_active_failover.png" alt="Router1 HSRP Active Failover" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+        <li><strong>Test Service Continuity from PC:</strong>
+            <ul>
+                <li>Go back to PC, open Web Browser.</li>
+                <li>In the address bar, type <code>http://192.168.1.10</code> (Web Server 0) or <code>http://192.168.1.11</code> (Web Server 1) and click Go.</li>
+                <li>You should still see both web pages load successfully. This demonstrates that despite the gateway failure, the PC can still access the network via the virtual gateway IP (<code>192.168.1.254</code>), and sessions are not interrupted.</li>
+                <p>Example: PC Web Access (Still successful after Router0 failure).</p>
+                <img src="images/layer5_pc_web_access_after_router0_fail.png" alt="PC Web Access After Router0 Fail" style="max-width:100%; height:auto;">
+                <li>From PC's Command Prompt, <code>ping 192.168.1.254</code>. You will still receive replies.</li>
+            </ul>
+        </li>
+        <li><strong>Bring Router0 Back Online:</strong>
+            <ul>
+                <li>Click on Router0 -> Physical tab.</li>
+                <li>Turn the **Power** switch back to **On**.</li>
+                <li>Once Router0 boots up, due to its higher priority and the `preempt` command, it will become **Active** again, and Router1 will return to **Standby** state. You can observe this with the <code>show standby brief</code> command.</li>
+                <p>Example: Router0 HSRP Status (Active after power on).</p>
+                <img src="images/layer5_router0_hsrp_active_back.png" alt="Router0 HSRP Active Back" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Step 7: Server Failure and Load Balancing Concept</h4>
+    <p>Packet Tracer does not have an automatic server load balancer device. However, in this scenario, we can manually demonstrate one server failing and the other continuing to serve as a backup, illustrating the concept of redundancy.</p>
+    <ol>
+        <li><strong>Scenario: Web_Server0 Fails</strong>
+            <ul>
+                <li>Click on Web_Server0 -> Services tab -> HTTP.</li>
+                <li>Turn both **HTTP** and **HTTPS** services to **Off**. This simulates the server being out of service.</li>
+                <p>Example: Web_Server0 HTTP/HTTPS Services Off.</p>
+                <img src="images/layer5_web_server0_http_off.png" alt="Web_Server0 HTTP Off" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+        <li><strong>Test from PC:</strong>
+            <ul>
+                <li>From PC, try to access <code>http://192.168.1.10</code> with the Web Browser. Access will fail.</li>
+                <p>Example: PC Web Access to Web_Server0 (Failed).</p>
+                <img src="images/layer5_pc_web_access_server0_fail.png" alt="PC Web Access Server0 Fail" style="max-width:100%; height:auto;">
+                <li>However, try to access <code>http://192.168.1.11</code>. It will still be successful. This demonstrates that even if one server is out of service, the other can still provide service.</li>
+                <p>Example: PC Web Access to Web_Server1 (Still successful).</p>
+                <img src="images/layer5_pc_web_access_server1_still_working.png" alt="PC Web Access Server1 Still Working" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+        <li><strong>Solution: Bring Web_Server0 Back Online</strong>
+            <ul>
+                <li>Click on Web_Server0 -> Services tab -> HTTP.</li>
+                <li>Turn both **HTTP** and **HTTPS** services to **On**.</li>
+                <li>Try accessing both servers from the PC again; they should all be working.</li>
+            </ul>
+        </li>
+    </ol>
+    <p>This comprehensive simulation highlights the importance of redundancy and First Hop Redundancy Protocols (like HSRP) in maintaining session continuity and service availability, even in the event of component failures. While Packet Tracer doesn't simulate "session timeouts under load" directly, the demonstrated solutions are key to preventing such issues in real-world high-traffic environments.</p>
+
+    <p>These simulation steps and screenshots provide a good foundation for understanding and resolving such issues in Packet Tracer.</p>
+
+    <p>
+        <a href="simulations/layer5_session_redundancy_hsrp_scenario.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+    </p>
+</body>
+</html>
+
+    <p><a href="index.html">Back to Main Guide</a></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 5: OSI Layer 4 (Transport Layer) Issues</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container"> <h1>Section 5: OSI Layer 4 (Transport Layer) Issues</h1>
+    <p>The Transport Layer (Layer 4) is responsible for end-to-end communication between applications, ensuring reliable and ordered data delivery (TCP) or fast, connectionless delivery (UDP). Issues at this layer often involve port conflicts, firewall blockages, or application-level connectivity problems.</p>
+
+    <h2>Common Layer 4 Problems:</h2>
+    <ul>
+        <li><strong>Port Blocking by Firewall/ACL:</strong> Firewalls or Access Control Lists (ACLs) blocking specific TCP/UDP ports, preventing application communication.</li>
+        <li><strong>TCP Handshake Failures:</strong> Issues where the three-way handshake (SYN, SYN-ACK, ACK) cannot complete, preventing a reliable connection.</li>
+        <li><strong>Port Conflicts:</strong> Multiple applications attempting to use the same port on a host.</li>
+        <li><strong>Service Not Running:</strong> The target application or service (e.g., web server, database server) is not running or listening on the expected port.</li>
+        <li><strong>Session Timeouts:</strong> TCP sessions timing out prematurely due to network latency or misconfigured timers.</li>
+        <li><strong>Network Address Translation (NAT) Issues:</strong> NAT misconfigurations preventing external devices from reaching internal services.</li>
+    </ul>
+
+    <h2>Troubleshooting Steps:</h2>
+    <ol>
+        <li><strong>Check Port Accessibility:</strong> Use tools like <code>telnet</code> or <code>netcat</code> (<code>nc</code>) to test if a specific TCP port is open and listening on the target server (e.g., <code>telnet 192.168.1.10 80</code>).</li>
+        <li><strong>Verify Firewall/ACL Rules:</strong> Inspect firewall configurations on both the host and network devices (routers, firewalls) to ensure no rules are blocking the required ports.</li>
+        <li><strong>Confirm Service Status:</strong> Ensure the target application service is running and configured to listen on the correct port.</li>
+        <li><strong>Check NAT Configuration:</strong> If accessing services from outside the local network, verify NAT rules are correctly configured to forward traffic to the internal server.</li>
+        <li><strong>Packet Capture (Wireshark):</strong> Use packet capture tools to analyze the TCP handshake process and identify where the connection is failing (e.g., no SYN-ACK response).</li>
+    </ol>
+
+    <hr>
+    <h2>Practical Scenario: TCP Handshake Failure (Simulation with ACL)</h2>
+    <p>This scenario aims to demonstrate how a client (PC) attempting to establish a TCP connection (HTTP Port 80) to a web server (Web_Server) is blocked due to a firewall rule (ACL) on the gateway (Router), and how the connection returns to normal once the blockage is removed.</p>
+
+    <h3>Used Cisco Packet Tracer Devices:</h3>
+    <ul>
+        <li>1 Router (e.g., 1941 Router) - The gateway where the ACL will be applied.</li>
+        <li>1 Switch (e.g., 2960 Switch) - To connect the devices.</li>
+        <li>1 Web Server (Generic Server) - Our target server (HTTP Port 80).</li>
+        <li>1 PC (Generic PC) - Our client.</li>
+    </ul>
+
+    <h3>Step-by-Step Configuration and Simulation:</h3>
+
+    <h4>Step 1: Create the Topology</h4>
+    <ol>
+        <li>Open Packet Tracer and drag the devices mentioned above onto the workspace.</li>
+    </ol>
+
+    <h4>Step 2: Connect the Devices</h4>
+    <p>Use the "Copper Straight-Through" cable to connect:</p>
+    <ol>
+        <li>Router's GigabitEthernet0/0 port to Switch's FastEthernet0/1 port.</li>
+        <li>Switch's FastEthernet0/2 port to Web_Server.</li>
+        <li>Switch's FastEthernet0/3 port to PC.</li>
+    </ol>
+    <p>Example: Devices connected with Straight-Through cables.</p>
+    <img src="images/layer4_connections.png" alt="Packet Tracer Device Connections" style="max-width:100%; height:auto;">
+
+    <h4>Step 3: Configure IP Addresses</h4>
+    <p>We will use the <code>192.168.1.0/24</code> IP block in our network.</p>
+    <ol>
+        <li><strong>Configure the Router:</strong>
+            <p>Click on the Router -> CLI tab.</p>
+           
+            <p>Example: Router GigabitEthernet0/0 Configuration.</p>
+            <img src="images/layer4_router_ip_config.png" alt="Router IP Configuration CLI" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Configure Web_Server:</strong>
+            <p>Click on Web_Server -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.1</code></li>
+                <li>DNS Server: <code>192.168.1.1</code> (Irrelevant, we'll access by IP)</li>
+            </ul>
+            <p>Example: Web_Server IP Configuration.</p>
+            <img src="images/layer4_webserver_ip_config.png" alt="Web Server IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Configure PC:</strong>
+            <p>Click on PC -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.100</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.1</code></li>
+                <li>DNS Server: <code>192.168.1.1</code> (Irrelevant, we'll access by IP)</li>
+            </ul>
+            <p>Example: PC IP Configuration.</p>
+            <img src="images/layer4_pc_ip_config.png" alt="PC IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <h4>Step 4: Configure Web Service and Basic Test (Normal State)</h4>
+    <ol>
+        <li><strong>Configure HTTP Service on Web_Server:</strong>
+            <p>Click on Web_Server -> Services -> HTTP.</p>
+            <ul>
+                <li>Ensure HTTP service is **On**.</li>
+                <li>Edit the <code>index.html</code> file: Change content to <code>&lt;h1&gt;Merhaba, bu TCP El Sikisma Test Sayfasi!&lt;/h1&gt;</code>.</li>
+            </ul>
+            <p>Example: Web Server HTTP Service Configuration.</p>
+            <img src="images/layer4_webserver_http_service.png" alt="Web Server HTTP Service On" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Basic Connectivity Test (Normal State):</strong>
+            <ul>
+                <li>Click on PC -> Desktop -> Command Prompt.</li>
+                <li>Type <code>ping 192.168.1.10</code> and press Enter. You should receive successful "Reply from..." messages.</li>
+                <p>Example: PC Ping to Web Server (Successful).</p>
+                <img src="images/layer4_pc_ping_success_initial.png" alt="PC Ping Success to Web Server" style="max-width:100%; height:auto;">
+                <li>Open PC's Web Browser. Type <code>http://192.168.1.10</code> in the address bar and click Go. You should see the web page load successfully.</li>
+                <p>Example: PC Web Browser Access (Successful).</p>
+                <img src="images/layer4_pc_web_access_success_initial.png" alt="PC Web Browser Access Success" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Step 5: Simulate TCP Three-Way Handshake Failure (with ACL)</h4>
+    <p>In this step, we will block HTTP (TCP Port 80) traffic from the PC to the Web_Server on the Router. This creates a scenario where the PC sends SYN packets, but the server is prevented from responding with SYN-ACK, or the PC from completing the ACK (because the Router will drop the packet). This represents a TCP connection issue caused by a firewall blockage rather than a true SYN Flood.</p>
+    <ol>
+        <li>Click on the Router -> CLI tab.</li>
+        <li><strong>Create ACL (Block TCP Port 80):</strong>
+            <p>Example: Router ACL Configuration.</p>
+            <img src="images/layer4_router_acl_deny_config.png" alt="Router ACL Deny Port 80" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Apply ACL to Router Interface:</strong>
+            <p>Apply the ACL in the <strong>out</strong> direction on the GigabitEthernet0/0 interface, affecting traffic flowing towards the Web_Server.</p>
+           
+            <p>Example: Router ACL Application to Interface.</p>
+            <img src="images/layer4_router_acl_apply_out.png" alt="Router ACL Apply to Interface" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Blocking Test:</strong>
+            <ul>
+                <li>Click on PC -> Desktop -> Web Browser.</li>
+                <li>Type <code>http://192.168.1.10</code> in the address bar and click Go.</li>
+                <li>The browser will wait for a while and then display an error message like "Request Timed Out" or "Server not found". This indicates that the TCP handshake could not be completed, and the connection could not be established.</li>
+                <li>From PC's Command Prompt, <code>ping 192.168.1.10</code>. You should see successful pings. This proves that only TCP Port 80 is blocked, while other traffic (like ICMP) still passes. This is similar to a "resource starvation" scenario: pings work, but TCP connections cannot be established.</li>
+                <p>Example: PC Ping to Web Server (Still Successful after ACL).</p>
+                <img src="images/layer4_pc_ping_success_after_acl.png" alt="PC Ping Success after ACL" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Step 6: Apply the Solution (Remove Firewall Blockage)</h4>
+    <p>In this step, we will remove the ACL on the Router, allowing the TCP connection to succeed again. This represents a real-world scenario where a firewall might stop blocking an attack or a misconfiguration is corrected.</p>
+    <ol>
+        <li>Click on the Router -> CLI tab.</li>
+        <li><strong>Remove ACL from Interface:</strong>
+            
+            <p>This removes the ACL from the GigabitEthernet0/0 interface.</p>
+            <p>Example: Router ACL Removal from Interface.</p>
+            <img src="images/layer4_router_acl_remove_from_interface.png" alt="Router ACL Removal from Interface" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Delete ACL Completely (Optional, but good practice):</strong>
+            
+            <p>Example: Router ACL Deletion.</p>
+            <img src="images/layer4_router_acl_delete.png" alt="Router ACL Delete" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Re-test Access:</strong>
+            <ul>
+                <li>Go back to PC, open Web Browser.</li>
+                <li>Type <code>http://192.168.1.10</code> in the address bar and click Go.</li>
+                <li>You should see the web page load successfully this time. This demonstrates that the TCP three-way handshake is completed successfully, and the connection is established.</li>
+                <p>Example: PC Web Browser Access (Successful after removal).</p>
+                <img src="images/layer4_pc_web_access_success_final.png" alt="PC Web Access Success Final" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+    <p>These simulations clearly demonstrate how ACLs can affect TCP handshake and local network communication. In the process of troubleshooting network issues, checking firewall and ACL settings should often be one of the first steps.</p>
+    <p>These simulation steps and screenshots provide a good foundation for understanding and resolving such issues in Packet Tracer.</p>
+
+    <p>
+        <a href="simulations/layer4_tcp_handshake_acl_scenario.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+    </p>
+    <p><a href="index.html">Back to Main Guide</a></p>
+</div>
+</body>
+</html>

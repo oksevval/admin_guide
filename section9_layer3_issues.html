@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 9: OSI Layer 3 (Network Layer) Issues</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Section 9: OSI Layer 3 (Network Layer) Issues</h1>
+        <p>The Network Layer (Layer 3) is primarily responsible for logical addressing (IP addresses), routing, and forwarding packets across different networks. Issues at this layer often prevent devices in different subnets from communicating.</p>
+
+
+        <h2>Troubleshooting Steps:</h2>
+        <ol>
+            <li><strong>Verify IP Configuration:</strong> Use <code>ipconfig</code> (Windows) or <code>ifconfig</code> (Linux/macOS) on end devices, and <code>show ip interface brief</code> on routers to check IP addresses, subnet masks, and default gateways.</li>
+            <li><strong>Ping and Traceroute:</strong> Use <code>ping</code> to test connectivity to the default gateway, local devices, and remote networks. Use <code>traceroute</code> (or <code>tracert</code> on Windows) to identify the point of failure in the path.</li>
+            <li><strong>Check Routing Table:</strong> On routers, use <code>show ip route</code> to ensure all necessary routes are present and correct. Verify if routes are learned dynamically or statically.</li>
+            <li><strong>Inspect ACLs:</strong> If routing is confirmed, check ACLs with <code>show access-lists</code> or <code>show ip interface [interface_type interface_number]</code>.</li>
+            <li><strong>Analyze NAT Configurations:</strong> For internet connectivity issues, review NAT configurations using <code>show ip nat translations</code> and <code>show ip nat statistics</code>.</li>
+        </ol>
+        <hr>
+    <h2>Practical Scenario: Routing Problem Simulation (Step-by-Step Guide)</h2>
+    <p>This guide will demonstrate how to set up a scenario where two different networks cannot reach each other, and then show how to resolve it using a dynamic routing protocol: **RIP (Routing Information Protocol)**.</p>
+
+    <h3>Used Cisco Packet Tracer Devices:</h3>
+    <ul>
+        <li>2x Routers (e.g., 1941 Router) - Router1 and Router2.</li>
+        <li>2x Switches (e.g., 2960 Switch) - Switch1 and Switch2.</li>
+        <li>2x PCs (Generic PC) - PC1 and PC2.</li>
+    </ul>
+
+    <h3>IP Addressing Scheme:</h3>
+    <ul>
+        <li><strong>PC1:</strong>
+            <ul>
+                <li>IP Address: <code>192.168.1.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.1</code> (Router1's LAN port)</li>
+            </ul>
+        </li>
+        <li><strong>PC2:</strong>
+            <ul>
+                <li>IP Address: <code>192.168.2.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.2.1</code> (Router2's LAN port)</li>
+            </ul>
+        </li>
+        <li><strong>Router1:</strong>
+            <ul>
+                <li>GigabitEthernet0/0 (LAN): <code>192.168.1.1 255.255.255.0</code></li>
+                <li>Serial0/1/0 (WAN to Router2): <code>10.0.0.1 255.255.255.252</code> (<code>/30</code> Subnet)</li>
+                <li>Serial0/1/0: <code>clock rate 64000</code> (DCE side)</li>
+            </ul>
+        </li>
+        <li><strong>Router2:</strong>
+            <ul>
+                <li>GigabitEthernet0/0 (LAN): <code>192.168.2.1 255.255.255.0</code></li>
+                <li>Serial0/1/0 (WAN to Router1): <code>10.0.0.2 255.255.255.252</code> (<code>/30</code> Subnet)</li>
+            </ul>
+        </li>
+    </ul>
+    <p>Example: Initial Topology Layout with Devices.</p>
+    <img src="images/layer3.1.png" alt="Packet Tracer Topology Setup for Layer 3 Routing" style="max-width:100%; height:auto;">
+
+    <h3>Step-by-Step Configuration and Simulation:</h3>
+
+    <h4>Step 1: Create the Topology (Add Devices to Workspace)</h4>
+    <ol>
+        <li>Open Cisco Packet Tracer.</li>
+        <li><strong>Add Routers:</strong> From "Network Devices" -> "Routers", drag two "1941" model routers (Router1 and Router2).</li>
+        <li><strong>Add Switches:</strong> From "Network Devices" -> "Switches", drag two "2960" model switches (Switch1 and Switch2). Place one under each router.</li>
+        <li><strong>Add PCs:</strong> From "End Devices" -> "End Devices", drag two "PC" icons (PC1 and PC2). Place one under each switch.</li>
+        <li>Your workspace should now have two groups of devices: Router-Switch-PC.</li>
+    </ol>
+
+    <h4>Step 2: Connect the Devices (Cabling)</h4>
+    <p>Click on the "Connections" icon (looks like a lightning bolt) at the bottom left.</p>
+    <ol>
+        <li><strong>Connect PCs to Switches:</strong> Select "Copper Straight-Through" cable.
+            <ul>
+                <li>PC1's FastEthernet0 to Switch1's FastEthernet0/1.</li>
+                <li>PC2's FastEthernet0 to Switch2's FastEthernet0/1.</li>
+            </ul>
+        </li>
+        <li><strong>Connect Switches to Routers:</strong> Select "Copper Straight-Through" cable.
+            <ul>
+                <li>Switch1's FastEthernet0/2 to Router1's GigabitEthernet0/0.</li>
+                <li>Switch2's FastEthernet0/2 to Router2's GigabitEthernet0/0.</li>
+            </ul>
+        </li>
+        <li><strong>Connect Routers to Each Other (WAN Link):</strong> Select "Serial DCE" cable (the clock icon).
+            <ul>
+                <li>Router1's Serial0/1/0 port to Router2's Serial0/1/0 port.</li>
+                <p>*(Note: If serial ports are not visible, you may need to click on the routers, go to their Physical view, and add HWIC-2T or WIC-2T modules. However, the 1941 model usually comes with these ports.)*</p>
+            </ul>
+        </li>
+    </ol>
+    <p>All devices should now be cabled. The green triangles at the ends of the cables indicate that the physical connection is active, but they cannot communicate yet as IP addresses are not assigned.</p>
+    <p>Example: Devices connected with appropriate cables.</p>
+    <img src="images/layer3.2T.png" alt="Packet Tracer Topology Setup for Layer 3 Routing" style="max-width:100%; height:auto;">
+
+    <h4>Step 3: Configure IP Addresses</h4>
+    <p>Now, let's assign IP addresses to our devices. This is the fundamental Layer 3 configuration.</p>
+    <p><strong>Configure PCs:</strong></p>
+    <ol>
+        <li>Click on PC1 -> Desktop tab -> IP Configuration.
+            <ul>
+                <li>IP Address: <code>192.168.1.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code> (Autofills)</li>
+                <li>Default Gateway: <code>192.168.1.1</code> (This will be Router1's LAN port IP)</li>
+            </ul>
+            <p>Example: PC1 IP Configuration.</p>
+            <img src="images/layer3.2.png" alt="PC1 IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+        <li>Close the window.</li>
+        <li>Repeat for PC2:
+            <ul>
+                <li>IP Address: <code>192.168.2.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.2.1</code> (This will be Router2's LAN port IP)</li>
+            </ul>
+            <p>Example: PC2 IP Configuration.</p>
+            <img src="images/layer3.3.png" alt="PC2 IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <p><strong>Configure Routers (via CLI):</strong></p>
+    <ol>
+        <li>Click on Router1 -> CLI tab.
+           
+            <p>Example: Router1 CLI Configuration.</p>
+            <img src="images/layer3.4.png" alt="Router1 CLI Configuration" style="max-width:100%; height:auto;">
+        </li>
+        <li>Click on Router2 -> CLI tab.
+            
+            <p>Example: Router2 CLI Configuration.</p>
+            <img src="images/layer3.5.png" alt="Router2 CLI Configuration" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+    <p>All IP addresses are assigned, and interfaces are enabled. Wait for the link lights to turn green.</p>
+
+    <h4>Step 4: Observe the Problem (Lack of Routing)</h4>
+    <p>Let's confirm our routing problem.</p>
+    <p><strong>Ping from PC1 to PC2:</strong></p>
+    <ul>
+        <li>Click on PC1 -> Desktop tab -> Command Prompt.</li>
+        <li>Type <code>ping 192.168.2.10</code> and press Enter.</li>
+    </ul>
+    <p><strong>Observation:</strong> You will likely receive "Request timed out." or "Destination Host Unreachable" messages. This indicates the problem!</p>
+    <p>Example: PC1 Ping to PC2 (Failed).</p>
+    <img src="images/layer3.7.png" alt="PC1 Ping to PC2 Failed" style="max-width:100%; height:auto;">
+
+    <p><strong>Check Routing Tables:</strong></p>
+    <ul>
+        <li>Click on Router1 -> CLI tab. Type <code>show ip route</code> and press Enter.</li>
+    </ul>
+    <p><strong>Observation:</strong> You will see that the <code>192.168.2.0</code> network is not listed. Router1 does not know how to reach this network.</p>
+    <p>Example: Router1 Routing Table (Missing Route to 192.168.2.0).</p>
+    <img src="images/layer3.8.png" alt="Router1 Show IP Route Missing Route" style="max-width:100%; height:auto;">
+    <ul>
+        <li>Do the same for Router2 and run <code>show ip route</code>. You will see that the <code>192.168.1.0</code> network is not listed.</li>
+    </ul>
+    <p>This is our problem: Our routers don't know how to reach the computers in the other network.</p>
+
+    <h4>Step 5: Resolve the Problem (RIP Routing Protocol Configuration)</h4>
+    <p>Now, let's teach our routers how to advertise their networks to each other. We will use the RIP protocol because of its simple configuration.</p>
+    <p><strong>Configure Router1:</strong></p>
+    <ul>
+        <li>Click on Router1 -> CLI tab.
+
+            <p>Example: Router1 RIP Configuration.</p>
+            <img src="images/layer3.10.png" alt="Router1 RIP Configuration" style="max-width:100%; height:auto;">
+        </li>
+    </ul>
+    <p><strong>Configure Router2:</strong></p>
+    <ul>
+        <li>Click on Router2 -> CLI tab.
+            
+            <p>Example: Router2 RIP Configuration.</p>
+            <img src="images/layer3.11.png" alt="Router2 RIP Configuration" style="max-width:100%; height:auto;">
+        </li>
+    </ul>
+    <p>We've completed the RIP configuration. Routers will now start learning each other's networks via RIP. This learning process might take a few seconds.</p>
+
+    <h4>Step 6: Verify the Solution</h4>
+    <p><strong>Check Routing Tables (Again):</strong></p>
+    <ul>
+        <li>Click on Router1 -> CLI tab. Run <code>show ip route</code> again.</li>
+    </ul>
+    <p><strong>Observation:</strong> This time, you should see the <code>192.168.2.0</code> network listed. It will have an 'R' next to it, indicating that the route was learned via RIP (e.g., <code>R 192.168.2.0/24 [120/1] via 10.0.0.2, 00:00:xx, Serial0/0/0</code>).</p>
+    <p>Example: Router1 Routing Table (Route to 192.168.2.0 learned via RIP).</p>
+    <img src="images/layer3.12.png" alt="Router1 Show IP Route with RIP" style="max-width:100%; height:auto;">
+    <ul>
+        <li>Do the same for Router2 and run <code>show ip route</code>. You should see the <code>192.168.1.0</code> network listed.</li>
+    </ul>
+
+    <p><strong>Ping from PC1 to PC2 (Again):</strong></p>
+    <ul>
+        <li>Click on PC1 -> Desktop tab -> Command Prompt.</li>
+        <li>Type <code>ping 192.168.2.10</code> and press Enter.</li>
+    </ul>
+    <p><strong>Observation:</strong> This time, you should see successful pings! This means you've successfully resolved the Layer 3 routing problem.</p>
+    <p>Example: PC1 Ping to PC2 (Successful) after RIP Configuration.</p>
+    <img src="images/layer3.14.png" alt="PC1 Ping to PC2 Successful" style="max-width:100%; height:auto;">
+
+        <a href="simulations/layer3_routing_information_protocol_scneraio.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+    </p>
+
+        <p><a href="index.html">Back to Main Guide</a></p>
+    </div>
+</body>
+</html>

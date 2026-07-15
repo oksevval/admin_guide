@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 4: OSI Layer 3 (Network Layer) Issues</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container"> <h1>Section 4: OSI Layer 3 (Network Layer) Issues</h1>
+    <p>The Network Layer (Layer 3) is responsible for logical addressing (IP addresses), routing, and ensuring data reaches its destination across different networks. Issues at this layer often involve incorrect IP configurations, routing problems, or misconfigured network devices.</p>
+
+    <h2>Common Layer 3 Problems:</h2>
+    <ul>
+        <li><strong>Incorrect IP Address/Subnet Mask:</strong> Devices configured with an IP address outside their network segment or with an improper subnet mask.</li>
+        <li><strong>Missing or Incorrect Default Gateway:</strong> Devices unable to communicate with hosts outside their local network due to a misconfigured gateway.</li>
+        <li><strong>Routing Protocol Issues:</strong> Problems with OSPF, EIGRP, RIP, or static routes preventing proper packet forwarding.</li>
+        <li><strong>IP Address Conflicts:</strong> Two or more devices on the same network having the same IP address.</li>
+        <li><strong>DNS Resolution Failures:</strong> While typically Layer 7, DNS issues can manifest as Layer 3 problems when devices cannot resolve hostnames to IP addresses.</li>
+        <li><strong>Access Control List (ACL) Misconfiguration:</strong> ACLs blocking legitimate traffic at a router or firewall.</li>
+    </ul>
+
+    <h2>Troubleshooting Steps:</h2>
+    <ol>
+        <li><strong>Verify IP Configuration:</strong> Use commands like <code>ipconfig</code> (Windows) or <code>ifconfig</code>/<code>ip addr</code> (Linux/macOS) to check IP address, subnet mask, and default gateway.</li>
+        <li><strong>Ping Test:</strong> Ping the default gateway, then ping a known host on the same network, and finally a host on a different network to isolate the problem.</li>
+        <li><strong>Traceroute/Tracert:</strong> Use <code>traceroute</code>/<code>tracert</code> to identify where traffic is being stopped or misdirected along its path.</li>
+        <li><strong>Check Router Configuration:</strong> Access routers to inspect routing tables, interface configurations, and routing protocols.</li>
+        <li><strong>Resolve IP Conflicts:</strong> Identify and reconfigure devices with conflicting IP addresses.</li>
+    </ol>
+    <hr>
+    <h2>Practical Scenario: Subnet Configuration Errors (Cisco Packet Tracer)</h2>
+    <p>This document simulates communication issues caused by subnet mismatch and incorrect subnet mask configuration using Cisco Packet Tracer, and demonstrates their solutions.</p>
+    
+    <h3>Clear Description of the Problem:</h3>
+    <p>Two devices within the same local area network (LAN) segment cannot communicate with each other, even though they logically should be on the same network. The core problem is that the devices' IP addresses are not within the same subnet, or their subnet masks are configured incorrectly. This causes devices to believe they are in different broadcast domains and attempt to route traffic through a router instead of communicating directly.</p>
+
+    <h3>Clear Description of the Solution:</h3>
+    <ul>
+        <li><strong>IP Address and Subnet Mask Control:</strong> Check the IP addresses and subnet masks of devices that cannot communicate. Devices in the same subnet must be configured with correct IP addresses and subnet masks.
+            <p>Example: PC1: <code>192.168.1.10/24</code> and PC2: <code>192.168.1.20/24</code> are in the same subnet, while PC3: <code>192.168.2.10/24</code> is in a different subnet.</p>
+        </li>
+        <li><strong>Default Gateway Control:</strong> Ensure that the devices' default gateway settings point to the IP address of the router interface in their own subnet. A gateway is not mandatory for communication within the same subnet but is required for communication with different subnets.</li>
+        <li><strong>Subnetting Calculation:</strong> If subnets are configured manually, ensure that IP addresses and subnet masks are calculated correctly. Use online subnetting calculators if necessary.</li>
+        <li><strong>VLAN Configuration (on Switch):</strong> If VLANs are used in the network, ensure that devices are assigned to the correct VLANs and that Inter-VLAN routing is configured properly. Incorrect VLAN assignment causes devices to be in different broadcast domains.</li>
+        <li><strong>DHCP Scope:</strong> If IP addresses are distributed by DHCP, ensure that the DHCP scope is configured with the correct subnet mask and default gateway.</li>
+    </ul>
+
+    <h3>Cisco Packet Tracer Simulation</h3>
+    <p>For this simulation, we will use the following topology:</p>
+
+    <h4>Topology:</h4>
+    <ul>
+        <li>1 Switch (e.g., 2960 series)</li>
+        <li>3 PCs (PC0, PC1, PC2)</li>
+    </ul>
+    <p>All PCs will be connected to the Switch.</p>
+    <p>Example: Initial Topology in Packet Tracer (Switch and 3 PCs connected).</p>
+    <img src="images/layer3_topology.png" alt="Packet Tracer Topology with Switch and 3 PCs" style="max-width:100%; height:auto;">
+
+    <h4>Scenario 1: Subnet Mismatch</h4>
+    <p><strong>Objective:</strong> To demonstrate that two PCs in different subnets cannot ping each other.</p>
+    <ol>
+        <li>Open Cisco Packet Tracer and create the topology described above.</li>
+        <li><strong>PC0 IP Configuration:</strong>
+            <ul>
+                <li>IP Address: <code>192.168.1.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0 (/24)</code></li>
+                <li>Default Gateway: Leave blank (not required for communication within the same subnet, but can be added later).</li>
+            </ul>
+            <p>Example: PC0 IP Configuration Screen.</p>
+            <img src="images/layer3_pc0_ip_config.png" alt="PC0 IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>PC1 IP Configuration:</strong>
+            <ul>
+                <li>IP Address: <code>192.168.2.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0 (/24)</code></li>
+                <li>Default Gateway: Leave blank.</li>
+            </ul>
+            <p>Example: PC1 IP Configuration Screen.</p>
+            <img src="images/layer3_pc1_ip_config_scenario1T.png" alt="PC1 IP Configuration (Scenario 1)" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Communication Test (Ping):</strong>
+            <ul>
+                <li><strong>Ping from PC0 to PC1:</strong> Open PC0's Command Prompt and run <code>ping 192.168.2.10</code>.</li>
+                <li><strong>Expected Result:</strong> The ping will fail. You will typically receive "Destination Host Unreachable" or "Request timed out" messages. This shows that devices cannot communicate directly because they are in different subnets.</li>
+            </ul>
+            <p>Example: PC0 Command Prompt and Ping Output (ping 192.168.2.10 - failed).</p>
+            <img src="images/layer3_pc0_ping_fail_scenario1.png" alt="PC0 Ping Fail (Scenario 1)" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <h4>Scenario 2: Subnet Correction</h4>
+    <p><strong>Objective:</strong> To enable communication by bringing PC1's IP address into the same subnet as PC0.</p>
+    <ol>
+        <li><strong>Change PC1's IP Configuration:</strong>
+            <ul>
+                <li>IP Address: <code>192.168.1.20</code> (previously: 192.168.2.10)</li>
+                <li>Subnet Mask: <code>255.255.255.0 (/24)</code></li>
+                <li>Default Gateway: Leave blank.</li>
+            </ul>
+            <p>Example: Corrected PC1 IP Configuration Screen.</p>
+            <img src="images/layer3_pc1_ip_config_scenario2.png" alt="Corrected PC1 IP Configuration (Scenario 2)" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Communication Test (Ping):</strong>
+            <ul>
+                <li><strong>Ping from PC0 to PC1:</strong> Open PC0's Command Prompt and re-run <code>ping 192.168.1.20</code>.</li>
+                <li><strong>Expected Result:</strong> The ping will be successful. You should see "Reply from 192.168.1.20" messages. This indicates that devices in the same subnet can communicate directly.</li>
+            </ul>
+            <p>Example: PC0 Command Prompt and Ping Output (ping 192.168.1.20 - successful).</p>
+            <img src="images/layer3_pc0_ping_success_scenario2.png" alt="PC0 Ping Success (Scenario 2)" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <h4>Scenario 3: Incorrect Subnet Mask</h4>
+    <p><strong>Objective:</strong> To demonstrate a communication issue when a correct IP address is assigned but with an incorrect subnet mask (e.g., /16 instead of /24), and then resolve it by correcting the mask.</p>
+    <ol>
+        <li><strong>PC0 IP Configuration (Restore):</strong>
+            <ul>
+                <li>IP Address: <code>192.168.1.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0 (/24)</code></li>
+            </ul>
+        </li>
+        <li><strong>PC2 IP Configuration (Incorrect Mask):</strong>
+            <ul>
+                <li>IP Address: <code>192.168.1.30</code></li>
+                <li>Subnet Mask: <code>255.255.0.0 (/16)</code> (This is incorrect; it should be in the same subnet as PC0)</li>
+                <li>Default Gateway: Leave blank.</li>
+            </ul>
+            <p>Example: PC2 IP Configuration Screen (Incorrect Subnet Mask).</p>
+            <img src="images/layer3_pc2_ip_config_scenario3_incorrect.png" alt="PC2 IP Configuration (Incorrect Subnet Mask)" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Communication Test (Ping - with Incorrect Mask):</strong>
+            <ul>
+                <li><strong>Ping from PC0 to PC2:</strong> Open PC0's Command Prompt and run <code>ping 192.168.1.30</code>.</li>
+                <li><strong>Expected Result:</strong> The ping will fail. Although the devices appear to be in the same IP block, due to different subnet masks, they perceive themselves to be in different broadcast domains and will not attempt to communicate directly.</li>
+            </ul>
+        </li>
+        <li><strong>Correct PC2's Subnet Mask:</strong>
+            <ul>
+                <li>Go back to PC2's IP configuration.</li>
+                <li>Change Subnet Mask to: <code>255.255.255.0 (/24)</code>.</li>
+            </ul>
+            <p>Example: Corrected PC2 IP Configuration Screen.</p>
+            <img src="images/layer3_pc2_ip_config_scenario3_correct.png" alt="Corrected PC2 IP Configuration (Scenario 3)" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Communication Test (Ping - with Corrected Mask):</strong>
+            <ul>
+                <li><strong>Ping from PC0 to PC2:</strong> Open PC0's Command Prompt and re-run <code>ping 192.168.1.30</code>.</li>
+                <li><strong>Expected Result:</strong> The ping will be successful. You will see that the devices are now in the same subnet and can communicate directly.</li>
+            </ul>
+            <p>Example: PC0 Command Prompt and Ping Output (ping 192.168.1.30 - successful with corrected mask).</p>
+            <img src="images/layer3_pc0_ping_success_scenario3.png" alt="PC0 Ping Success (Scenario 3)" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <p>These simulations clearly demonstrate how subnet mismatch and incorrect subnet mask configuration affect local network communication. In the process of troubleshooting network issues, checking device IP address and subnet mask settings should often be one of the first steps.</p>
+    <p>These simulation steps and screenshots provide a good foundation for understanding and resolving such issues in Packet Tracer.</p>
+
+    <p>
+        <a href="simulations/layer3_subnet_errors_scenario.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+    </p>
+</body>
+</html>
+
+    <p><a href="index.html">Back to Main Guide</a></p>
+</div>
+</body>
+</html>

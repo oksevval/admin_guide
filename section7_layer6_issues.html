@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 7: OSI Layer 6 (Presentation Layer) Issues</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container"> <h1>Section 7: OSI Layer 6 (Presentation Layer) Issues</h1>
+    <p>The Presentation Layer (Layer 6) is responsible for data translation, encryption, and compression. It ensures that data is in a format that the receiving application can understand. Issues here often relate to secure communication protocols (like SSL/TLS) or data encoding/decoding failures.</p>
+
+    <h2>Common Layer 6 Problems:</h2>
+    <ul>
+        <li><strong>SSL/TLS Handshake Failures:</strong> Problems during the secure connection establishment (e.g., certificate issues, protocol version mismatch, cipher suite incompatibility).</li>
+        <li><strong>Certificate Issues:</strong> Expired, invalid, or untrusted digital certificates preventing secure communication.</li>
+        <li><strong>Data Encoding/Decoding Errors:</strong> Data being sent in a format that the receiver cannot interpret correctly (e.g., character encoding issues).</li>
+        <li><strong>Encryption/Decryption Failures:</strong> Mismatched encryption keys or algorithms leading to scrambled data.</li>
+        <li><strong>Compression/Decompression Problems:</strong> Data not being compressed or decompressed properly, resulting in corrupted or unreadable information.</li>
+    </ul>
+
+    <h2>Troubleshooting Steps:</h2>
+    <ol>
+        <li><strong>Verify SSL/TLS Certificate:</strong> Check the validity, expiration, and trust chain of the server's SSL/TLS certificate.</li>
+        <li><strong>Check SSL/TLS Protocol Versions:</strong> Ensure both client and server support compatible SSL/TLS versions (e.g., TLS 1.2, TLS 1.3).</li>
+        <li><strong>Inspect Cipher Suites:</strong> Confirm that both client and server agree on a common encryption algorithm.</li>
+        <li><strong>Review Application/Server Logs:</strong> Look for specific error messages related to SSL/TLS, data encoding, or certificate validation.</li>
+        <li><strong>Test with Different Clients/Browsers:</strong> Try accessing the service from another client or browser to isolate the issue.</li>
+    </ol>
+
+    <hr>
+    <h2>Practical Scenario: Encryption and Data Format Mismatch (Simulating HTTPS Service Failure)</h2>
+    <p>Although we cannot directly simulate SSL/TLS version mismatch in Packet Tracer, this scenario demonstrates how a client (PC) encounters a connection error when attempting to access a secure website (Web Server) via HTTPS due to server-side service issues, and how this error can be resolved.</p>
+
+    <h3>Used Cisco Packet Tracer Devices:</h3>
+    <ul>
+        <li>1 Router (e.g., 1941 Router) - Will be our network's main gateway.</li>
+        <li>1 Switch (e.g., 2960 Switch) - Will provide connectivity between our devices.</li>
+        <li>1 Web Server (Generic Server) - Will host our website and provide HTTPS service.</li>
+        <li>1 PC (Generic PC) - The client PC attempting to access the website.</li>
+        <li>(A DNS server can optionally be added, but IP-based access will suffice for this scenario.)</li>
+    </ul>
+
+    <h3>Step-by-Step Configuration and Simulation:</h3>
+
+    <h4>Step 1: Create the Topology</h4>
+    <ol>
+        <li>Open Cisco Packet Tracer.</li>
+        <li>Drag a "1941" Router from "Network Devices" -> "Routers" onto the workspace.</li>
+        <li>Drag a "2960" Switch from "Network Devices" -> "Switches" next to the Router.</li>
+        <li>From "End Devices" tab:
+            <ul>
+                <li>Drag a "Server" (This will be our Web Server). You can rename it to "Web_Server".</li>
+                <li>Drag a "PC".</li>
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Step 2: Connect the Devices</h4>
+    <p>Select the "Copper Straight-Through" cable from the "Connections" tab.</p>
+    <ol>
+        <li>Connect Router's GigabitEthernet0/0 port to Switch's FastEthernet0/1 port.</li>
+        <li>Connect Switch's FastEthernet0/2 port to Web_Server.</li>
+        <li>Connect Switch's FastEthernet0/3 port to PC.</li>
+    </ol>
+    <p>(Note: Connection cables may initially appear orange. They should turn green after a short while.)</p>
+    <p>Example: Devices connected with Straight-Through cables.</p>
+    <img src="images/layer6_connections.png" alt="Packet Tracer Device Connections" style="max-width:100%; height:auto;">
+
+    <h4>Step 3: Configure IP Addresses</h4>
+    <p>We will use the <code>192.168.1.0/24</code> IP block.</p>
+    <ol>
+        <li><strong>Configure the Router:</strong>
+            <p>Click on the Router -> CLI tab.</p>
+            <p>Example: Router GigabitEthernet0/0 IP Configuration.</p>
+            <img src="images/layer6_router_ip_config.png" alt="Router IP Configuration CLI" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Configure Web_Server:</strong>
+            <p>Click on Web_Server -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.3</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.1</code></li>
+                <li>DNS Server: <code>192.168.1.1</code> (Router's IP, or leave blank if no DNS server is explicitly used for name resolution.)</li>
+            </ul>
+            <p>Example: Web_Server IP Configuration.</p>
+            <img src="images/layer6_web_server_ip_config.png" alt="Web Server IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Configure PC:</strong>
+            <p>Click on PC -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.1</code></li>
+                <li>DNS Server: <code>192.168.1.1</code> (Router's IP, irrelevant for IP-based access in this scenario.)</li>
+            </ul>
+            <p>Example: PC IP Configuration.</p>
+            <img src="images/layer6_pc_ip_config.png" alt="PC IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <h4>Step 4: Configure Web Services and Basic Test</h4>
+    <ol>
+        <li><strong>Configure HTTP/HTTPS Services on Web_Server:</strong>
+            <p>Click on Web_Server -> Services tab -> HTTP (from the left menu).</p>
+            <ul>
+                <li>Ensure both **HTTP** and **HTTPS** services are **On** (they are usually on by default).</li>
+                <li>(Optional) Edit the <code>index.html</code> file to add simple web page content (e.g., <code>&lt;h1&gt;Merhaba, bu güvenli bir web sitesidir!&lt;/h1&gt;</code>).</li>
+            </ul>
+            <p>Example: Web_Server HTTP/HTTPS Service Configuration.</p>
+            <img src="images/layer6_web_server_http_https_on.png" alt="Web Server HTTP/HTTPS Services On" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Basic Connectivity Test (Verify Everything is Working):</strong>
+            <ul>
+                <li>Click on PC -> Desktop tab -> Command Prompt.</li>
+                <li><strong>Ping Test:</strong> Type <code>ping 192.168.1.3</code> (Web_Server's IP address) and press Enter. You should receive successful "Reply from..." messages.</li>
+                <p>Example: PC Ping to Web Server (Successful).</p>
+                <img src="images/layer6_pc_ping_success_initial.png" alt="PC Ping Success to Web Server" style="max-width:100%; height:auto;">
+                <li><strong>Web Access Test:</strong>
+                    <ul>
+                        <li>From PC's Desktop tab, click on Web Browser.</li>
+                        <li>In the address bar, type <code>http://192.168.1.3</code> and click Go. (HTTP, insecure connection). You should see the web page load.</li>
+                        <p>Example: PC Web Browser HTTP Access (Successful).</p>
+                        <img src="images/layer6_pc_http_access_success.png" alt="PC HTTP Access Success" style="max-width:100%; height:auto;">
+                        <li>Now type <code>https://192.168.1.3</code> in the address bar and click Go. (HTTPS, secure connection). The web page should load successfully (you might get a "Certificate Authority invalid" warning, which is normal as Packet Tracer certificates are not real, but the page should still load).</li>
+                        <p>Example: PC Web Browser HTTPS Access (Successful with Certificate Warning).</p>
+                        <img src="images/layer6_pc_https_access_success_initial.png" alt="PC HTTPS Access Success Initial" style="max-width:100%; height:auto;">
+                    </ul>
+                </li>
+            </ul>
+        </li>
+    </ol>
+    <p>These steps confirm that your network and HTTPS service are functioning correctly.</p>
+
+    <h4>Step 5: Simulate the Problem (HTTPS Service Failure)</h4>
+    <p>Since we cannot directly simulate SSL/TLS version mismatch, we will simulate the HTTPS service on the web server becoming temporarily unavailable or malfunctioning. This will lead to a "secure connection failed" error.</p>
+    <ol>
+        <li>Click on Web_Server -> Services tab -> HTTP (from the left menu).</li>
+        <li>Set the switch next to the **HTTPS** service to **Off**. (You can leave HTTP on, as this scenario specifically focuses on the HTTPS issue.)</li>
+        <p>Example: Web_Server HTTPS Service Turned Off.</p>
+        <img src="images/layer6_web_server_https_off.png" alt="Web Server HTTPS Service Off" style="max-width:100%; height:auto;">
+        <li><strong>Test from PC:</strong>
+            <ul>
+                <li>Go back to PC, open Web Browser.</li>
+                <li>In the address bar, type <code>https://192.168.1.3</code> and click Go.</li>
+                <li>The browser will wait for a while and then display an error message like "Request Timed Out" or "Server not found". This simulates the "secure connection error" when HTTPS cannot be established.</li>
+                <p>Example: PC Web Browser HTTPS Access (Failed due to HTTPS off).</p>
+                <img src="images/layer6_pc_https_access_fail.png" alt="PC HTTPS Access Fail" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+    <p>(Note: This error doesn't directly correspond to a "real-world SSL/TLS handshake failed" error but demonstrates the outcome of a client being unable to establish a secure connection, as Packet Tracer does not allow modifying SSL/TLS versions.)</p>
+
+    <h4>Step 6: Apply the Solution</h4>
+    <p>The solution for this simulation is to ensure the HTTPS service on the server is functioning correctly.</p>
+    <ol>
+        <li>Click on Web_Server -> Services tab -> HTTP (from the left menu).</li>
+        <li>Set the switch next to the **HTTPS** service back to **On**.</li>
+        <p>Example: Web_Server HTTPS Service Turned On.</p>
+        <img src="images/layer6_web_server_https_on.png" alt="Web Server HTTPS Service On" style="max-width:100%; height:auto;">
+        <li><strong>Re-test from PC:</strong>
+            <ul>
+                <li>Go back to PC, open Web Browser.</li>
+                <li>In the address bar, type <code>https://192.168.1.3</code> and click Go.</li>
+                <li>The web page should load successfully this time (you may still get the certificate warning, which is normal).</li>
+                <p>Example: PC Web Browser HTTPS Access (Successful after enabling HTTPS).</p>
+                <img src="images/layer6_pc_https_access_success_final.png" alt="PC HTTPS Access Success Final" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+    <p>This simulation effectively demonstrates how Layer 6 issues, particularly those related to secure communication (like HTTPS), can lead to connection failures when the underlying service is not properly configured or running. Troubleshooting at this layer often involves verifying server-side service status and certificate configurations.</p>
+
+    <p>
+        <a href="simulations/layer6_https_service_failure_scenario.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+    </p>
+    
+    <p><a href="index.html">Back to Main Guide</a></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 8: OSI Layer 7 (Application Layer) Issues</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container"> <h1>Section 8: OSI Layer 7 (Application Layer) Issues</h1>
+    <p>The Application Layer (Layer 7) is the closest layer to the end user, directly interacting with software applications that implement a communicating component. Issues at this layer often involve application-specific protocols, user permissions, or resource availability.</p>
+
+    <h2>Common Layer 7 Problems:</h2>
+    <ul>
+        <li><strong>DNS Resolution Failures:</strong> Inability to translate domain names into IP addresses, preventing access to web sites or network resources.</li>  
+        <li><strong>Application Server Unavailability:</strong> The web server, database server, or other application server is down or not responding.</li>
+        <li><strong>Slow Application Performance:</strong> Applications responding slowly due to server resource exhaustion (CPU, RAM, disk I/O), network latency, or inefficient code.</li>
+        <li><strong>Authentication/Authorization Issues:</strong> Users unable to log in or access specific resources due to incorrect credentials or insufficient permissions.</li>
+        <li><strong>Corrupt Data/Misconfigured Application:</strong> Application data is damaged, or the application itself is incorrectly configured, leading to errors.</li>
+        <li><strong>Protocol Mismatch:</strong> Client and server not communicating using the same application-layer protocol or version.</li>
+    </ul>
+
+    <h2>Troubleshooting Steps:</h2>
+    <ol>
+        <li><strong>Verify DNS Resolution:</strong> Use <code>nslookup</code> or <code>dig</code> (Linux/macOS) to check if a domain name resolves to the correct IP address.</li>
+        <li><strong>Test Application Service Availability:</strong> Attempt to access the service directly by IP address to bypass DNS. Check if the application process is running on the server.</li>
+        <li><strong>Check Server Resources:</strong> Monitor server CPU, memory, and disk usage to identify bottlenecks.</li>
+        <li><strong>Inspect Application Logs:</strong> Review application-specific logs for error messages or performance warnings.</li>
+        <li><strong>Verify User Credentials and Permissions:</strong> Ensure correct usernames, passwords, and access rights.</li>
+        <li><strong>Test Network Latency/Bandwidth:</strong> Use <code>ping</code> for basic latency and dedicated tools for bandwidth testing if slowness is suspected.</li>
+    </ol>
+
+    <hr>
+    <h2>Practical Scenario: Slow Web Application Access (DNS Delay/Performance Degradation Simulation)</h2>
+    <p>This scenario aims to demonstrate how delays in DNS resolution or server performance issues affect web access when a user (PC) tries to access a website (Web Server) via its domain name (e.g., <code>www.example.com</code>).</p>
+
+    <h3>Used Cisco Packet Tracer Devices:</h3>
+    <ul>
+        <li>1 Router (e.g., 1941 Router) - Will be our network's main gateway.</li>
+        <li>1 Switch (e.g., 2960 Switch) - Will provide connectivity between our devices.</li>
+        <li>1 DNS Server (Generic Server) - Will translate domain names to IP addresses.</li>
+        <li>1 Web Server (Generic Server) - Will host our website.</li>
+        <li>1 PC (Generic PC) - The client PC attempting to access the website.</li>
+    </ul>
+
+    <h3>Step-by-Step Configuration and Simulation:</h3>
+
+    <h4>Step 1: Create the Topology</h4>
+    <ol>
+        <li>Open Cisco Packet Tracer.</li>
+        <li>From the "Network Devices" tab (bottom left), drag a "1941" Router from the "Routers" category onto the workspace.</li>
+        <li>Drag a "2960" Switch from the "Switches" category next to the Router.</li>
+        <li>From the "End Devices" tab (bottom left):
+            <ul>
+                <li>Drag a "Server" (This will be our DNS Server). You can change its Display Name to "DNS_Server" (by clicking on the device and editing the Display Name field).</li>
+                <li>Drag another "Server" (This will be our Web Server). Change its Display Name to "Web_Server".</li>
+                <li>Drag a "PC".</li>
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Step 2: Connect the Devices</h4>
+    <p>Select the "Copper Straight-Through" (straight line) cable from the "Connections" tab (bottom left).</p>
+    <ol>
+        <li>Connect Router's GigabitEthernet0/0 port to Switch's FastEthernet0/1 port.</li>
+        <li>Connect Switch's FastEthernet0/2 port to DNS_Server.</li>
+        <li>Connect Switch's FastEthernet0/3 port to Web_Server.</li>
+        <li>Connect Switch's FastEthernet0/4 port to PC.</li>
+    </ol>
+    <p>(Note: Connection cables may initially appear orange, indicating the Switch's port learning process. They should turn green after a short while.)</p>
+    <p>Example: Devices connected with Straight-Through cables.</p>
+    <img src="images/layer7_connections.png" alt="Packet Tracer Device Connections" style="max-width:100%; height:auto;">
+
+    <h4>Step 3: Configure IP Addresses</h4>
+    <p>We will use the <code>192.168.1.0/24</code> IP block in our network.</p>
+    <ol>
+        <li><strong>Configure the Router:</strong>
+            <p>Click on the Router -> CLI tab.</p>
+            <pre>
+enable
+configure terminal
+interface GigabitEthernet0/0
+ ip address 192.168.1.1 255.255.255.0
+ no shutdown
+ exit
+            </pre>
+        </li>
+        <li><strong>Configure DNS_Server:</strong>
+            <p>Click on DNS_Server -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.2</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.1</code> (Our Router's IP address)</li>
+                <li>DNS Server: <code>192.168.1.2</code> (Itself, as this server will provide DNS service)</li>
+            </ul>
+            <p>Example: DNS_Server IP Configuration.</p>
+            <img src="images/layer7_dns_server_ip_config.png" alt="DNS Server IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Configure Web_Server:</strong>
+            <p>Click on Web_Server -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.3</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.1</code></li>
+                <li>DNS Server: <code>192.168.1.2</code> (Our DNS Server's IP address)</li>
+            </ul>
+            <p>Example: Web_Server IP Configuration.</p>
+            <img src="images/layer7_web_server_ip_config.png" alt="Web Server IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Configure PC:</strong>
+            <p>Click on PC -> Desktop -> IP Configuration.</p>
+            <ul>
+                <li>IP Address: <code>192.168.1.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: <code>192.168.1.1</code></li>
+                <li>DNS Server: <code>192.168.1.2</code> (Our DNS Server's IP address)</li>
+            </ul>
+            <p>Example: PC IP Configuration.</p>
+            <img src="images/layer7_pc_ip_config.png" alt="PC IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <h4>Step 4: Configure DNS and HTTP Services</h4>
+    <ol>
+        <li><strong>Configure DNS Service on DNS_Server:</strong>
+            <p>Click on DNS_Server -> Services tab -> DNS (from the left menu).</p>
+            <ul>
+                <li>Set **Service: On**.</li>
+                <li>Under the "Records" section:
+                    <ul>
+                        <li>Type: Leave as "A Record".</li>
+                        <li>Name: Type <code>www.example.com</code>.</li>
+                        <li>Address: Type <code>192.168.1.3</code> (Web_Server's IP address).</li>
+                        <li>Click the **Add** button.</li>
+                    </ul>
+                </li>
+            </ul>
+            <p>Example: DNS_Server DNS Service Configuration.</p>
+            <img src="images/layer7_dns_server_service_config.png" alt="DNS Server DNS Service Configuration" style="max-width:100%; height:auto;">
+        </li>
+        <li><strong>Configure HTTP Service on Web_Server:</strong>
+            <p>Click on Web_Server -> Services tab -> HTTP (from the left menu).</p>
+            <ul>
+                <li>Ensure both HTTP and HTTPS services are **On** (they are usually on by default).</li>
+                <li>(Optional) You can edit the <code>index.html</code> file to write your own message (click "Edit" button and add simple HTML code).</li>
+            </ul>
+            <p>Example: Web_Server HTTP Service Configuration.</p>
+            <img src="images/layer7_web_server_http_service.png" alt="Web Server HTTP Service Configuration" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <h4>Step 5: Basic Connectivity Test (Verify Everything is Working)</h4>
+    <ol>
+        <li>Click on PC -> Desktop tab -> Command Prompt.</li>
+        <li><strong>DNS Resolution Test:</strong>
+            <ul>
+                <li>Type <code>ping www.example.com</code> and press Enter.</li>
+                <li>If successful, you should receive "Reply from 192.168.1.3" messages, indicating that the DNS server successfully translated <code>www.example.com</code> to <code>192.168.1.3</code>.</li>
+                <p>Example: PC Command Prompt Ping to www.example.com (Successful DNS Resolution).</p>
+                <img src="images/layer7_pc_ping_dns_success.png" alt="PC Ping DNS Success" style="max-width:100%; height:auto;">
+                <li>(You can also test direct access to the Web Server by typing <code>ping 192.168.1.3</code>.)</li>
+            </ul>
+        </li>
+        <li><strong>Web Access Test:</strong>
+            <ul>
+                <li>From PC's Desktop tab, click on Web Browser.</li>
+                <li>In the address bar, type <code>www.example.com</code> and click Go.</li>
+                <li>The <code>index.html</code> page you configured on the Web_Server should load successfully.</li>
+                <p>Example: PC Web Browser Access to www.example.com (Successful).</p>
+                <img src="images/layer7_pc_web_access_success.png" alt="PC Web Access Success" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+    <p>These steps confirm that your network and services are functioning correctly.</p>
+
+    <h4>Step 6: Simulate the Problem (DNS Delay/Performance Degradation)</h4>
+    <p>Directly adding a "delay" feature to a DNS server in Packet Tracer isn't possible. However, we can simulate a scenario where the DNS server or web server is unresponsive, which is one of the underlying causes of slow access.</p>
+
+    <h4>Scenario A: Simulating a Slow/Failed DNS Server</h4>
+    <ol>
+        <li>Click on DNS_Server -> Services tab -> DNS (from the left menu).</li>
+        <li>Set **Service: Off**. (This simulates the DNS server being down or unresponsive due to overload.)</li>
+        <p>Example: DNS_Server DNS Service Turned Off.</p>
+        <img src="images/layer7_dns_server_service_off.png" alt="DNS Server DNS Service Off" style="max-width:100%; height:auto;">
+        <li><strong>Test from PC:</strong>
+            <ul>
+                <li>Go back to PC, open Command Prompt.</li>
+                <li>Type <code>ping www.example.com</code>. You should now receive errors like "Request timed out" or "Destination host unreachable". This is because the PC cannot resolve the IP address for <code>www.example.com</code>.</li>
+                <p>Example: PC Command Prompt Ping to www.example.com (Failed due to DNS off).</p>
+                <img src="images/layer7_pc_ping_dns_fail.png" alt="PC Ping DNS Fail" style="max-width:100%; height:auto;">
+                <li>Try to access <code>www.example.com</code> from the Web Browser. The page will not load or will time out.</li>
+                <p>Example: PC Web Browser Access (Failed due to DNS off).</p>
+                <img src="images/layer7_pc_web_access_fail_dns.png" alt="PC Web Access Fail DNS" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Scenario B: Simulating a Slow/Unresponsive Web Server (Simülasyon)</h4>
+    <p>While Packet Tracer doesn't directly allow "slowness" simulation, we can simulate an unresponsive web server by stopping its HTTP service.</p>
+    <ol>
+        <li>Go to Web_Server -> Services tab -> HTTP (from the left menu).</li>
+        <li>Set both **HTTP** and **HTTPS** services to **Off**. (This simulates the web server application being down or unresponsive.)</li>
+        <p>Example: Web_Server HTTP Service Turned Off.</p>
+        <img src="images/layer7_web_server_http_off.png" alt="Web Server HTTP Service Off" style="max-width:100%; height:auto;">
+        <li><strong>Test from PC:</strong>
+            <ul>
+                <li>First, ensure DNS_Server's DNS service is **On** again (to rule out DNS issues).</li>
+                <li>Go to PC -> Desktop -> Command Prompt.</li>
+                <li>Type <code>ping 192.168.1.3</code>. You should still get successful replies (Layer 3 connectivity is fine).</li>
+                <p>Example: PC Ping to Web Server IP (Still Successful after HTTP off).</p>
+                <img src="images/layer7_pc_ping_ip_success_http_off.png" alt="PC Ping IP Success HTTP Off" style="max-width:100%; height:auto;">
+                <li>Now, try to access <code>http://192.168.1.3</code> (or <code>www.example.com</code> if DNS is on) from the Web Browser. The page will attempt to load but will eventually time out or fail to display content, indicating the application itself is not responding.</li>
+                <p>Example: PC Web Browser Access to Web Server (Failed due to HTTP off).</p>
+                <img src="images/layer7_pc_web_access_fail_http.png" alt="PC Web Access Fail HTTP" style="max-width:100%; height:auto;">
+            </ul>
+        </li>
+    </ol>
+
+    <h4>Step 7: Resolve the Problem and Verify</h4>
+    <p>To resolve the slow access/unresponsiveness, simply reverse the changes made in Step 6.</p>
+    <ol>
+        <li><strong>Resolve DNS Server Issue (Scenario A):</strong>
+            <ul>
+                <li>Go to DNS_Server -> Services tab -> DNS.</li>
+                <li>Set **Service: On**.</li>
+                <p>Example: DNS_Server DNS Service Turned On.</p>
+                <img src="images/layer7_dns_server_service_on.png" alt="DNS Server DNS Service On" style="max-width:100%; height:auto;">
+                <li>Test from PC: <code>ping www.example.com</code> and access via Web Browser. Both should now succeed.</li>
+            </ul>
+        </li>
+        <li><strong>Resolve Web Server Issue (Scenario B):</strong>
+            <ul>
+                <li>Go to Web_Server -> Services tab -> HTTP.</li>
+                <li>Set both **HTTP** and **HTTPS** services to **On**.</li>
+                <p>Example: Web_Server HTTP Service Turned On.</p>
+                <img src="images/layer7_web_server_http_on.png" alt="Web Server HTTP Service On" style="max-width:100%; height:auto;">
+                <li>Test from PC: Access <code>www.example.com</code> via Web Browser. It should now load successfully.</li>
+            </ul>
+        </li>
+    </ol>
+
+    <p>This simulation effectively demonstrates how Layer 7 issues, particularly those related to DNS resolution and application server availability, can lead to slow or failed web access. Troubleshooting at this layer often involves verifying DNS, checking server application status, and analyzing application logs.</p>
+    <p>These simulation steps and screenshots provide a good foundation for understanding and resolving such issues in Packet Tracer.</p>
+
+    <p>
+        <a href="simulations/layer7_web_access_dns_performance_scenario.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+    </p>
+    <p><a href="index.html">Back to Main Guide</a></p>
+</div>
+</body>
+</html>

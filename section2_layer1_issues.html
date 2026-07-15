@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 2: OSI Layer 1 (Physical Layer) Issues</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container"> <h1>Section 2: OSI Layer 1 (Physical) Issues</h1>
+    <p>The Physical Layer (Layer 1) is responsible for the physical connection between devices and the transmission of raw data bits. Issues at this layer often involve hardware failures or cabling problems.</p>
+
+    <h2>Common Layer 1 Problems:</h2>
+    <ul>
+        <li>Damaged Cables:Broken, bent, or incompatible cables can prevent data transmission.</li>
+        <li>Faulty Network Cards (NICs):A malfunctioning network interface card can lead to connectivity loss.</li>
+        <li>Incorrect Cabling:Using the wrong type of cable (e.g., straight-through vs. crossover) or improper termination.</li>
+        <li>Power Issues:Devices not powered on, or power outages affecting network components.</li>
+        <li>Interference:Electromagnetic interference (EMI) or radio frequency interference (RFI) degrading signal quality.</li>
+        <li>Connector Problems:Loose or corroded connectors.</li>
+    </ul>
+
+    <h2>Troubleshooting Steps:</h2>
+    <ol>
+        <li>Check Cables:Ensure all network cables are properly connected and not damaged. Try replacing suspect cables.</li>
+        <li>Verify Power:Confirm all network devices (modems, routers, switches, computers) are powered on and their indicator lights are active.</li>
+        <li>Inspect NIC Status:Check the link lights on your network card; if they are off, there might be a physical connection issue or a faulty NIC.</li>
+        <li>Test Different Ports:If connecting to a switch, try a different port.</li>
+        <li>Eliminate Interference:Move cables away from power sources or other devices that could cause interference.</li>
+    </ol>
+    
+    <hr> 
+    <h2>Practical Scenario: Cable Errors (Cisco Packet Tracer)</h2>
+    <p>This scenario demonstrates a common Layer 1 issue: incorrect cabling between two end devices, and how to identify and resolve it using Cisco Packet Tracer.</p>
+
+    <h3>Objective:</h3>
+    <p>To understand the importance of correct cable types for direct connections between similar devices.</p>
+
+    <h3>Required Elements:</h3>
+    <ul>
+        <li>2 PCs (PC0, PC1)</li>
+    </ul>
+
+    <h3>Steps:</h3>
+    <ol>
+        <li>Drag two PCs (PC0, PC1) onto the workspace in Cisco Packet Tracer.
+            <p>Example: Initial setup of PCs in Packet Tracer.</p>
+            <img src="images/layer1_pc_placement.png" alt="Two PCs in Packet Tracer" style="max-width:100%; height:auto;">
+        </li>
+        <li>From the "Connections" tab (lightning bolt icon), select the <strong>Copper Straight-Through</strong> cable. Connect PC0 to PC1 using this cable.</li>
+        <li><strong>Observation:</strong> The link lights on both PCs will remain <strong>red</strong>, indicating no physical connection can be established. This is because two similar devices (PCs) require a crossover cable for direct connection.
+            <p>Example: Red link lights with Straight-Through cable.</p>
+            <img src="images/layer1_straight_red.png" alt="Red link lights on PCs with Straight-Through cable" style="max-width:100%; height:auto;">
+        </li>
+        <li>Delete the incorrect straight-through connection.</li>
+        <li>Again from the "Connections" tab, select the <strong>Copper Cross-Over</strong> cable. Connect PC0 to PC1 using this cable.</li>
+        <li><strong>Observation:</strong> The link lights on both PCs will turn <strong>green</strong>, signifying a successful physical connection.
+            <p>Example: Green link lights with Cross-Over cable.</p>
+            <img src="images/layer1_crossover_green.png" alt="Green link lights on PCs with Cross-Over cable" style="max-width:100%; height:auto;">
+        </li>
+        <li>Now, configure the IP addresses for the PCs:
+            <ul>
+                <li><strong>PC0:</strong>
+                    <ul>
+                        <li>IP Address: <code>192.168.1.1</code></li>
+                        <li>Subnet Mask: <code>255.255.255.0</code></li>
+                    </ul>
+                </li>
+                <li><strong>PC1:</strong>
+                    <ul>
+                        <li>IP Address: <code>192.168.1.2</code></li>
+                        <li>Subnet Mask: <code>255.255.255.0</code></li>
+                    </ul>
+                </li>
+            </ul>
+            (To do this in Packet Tracer: Click on a PC > Desktop tab > IP Configuration)
+            <p>Example: PC0 IP Configuration screen.</p>
+            <img src="images/layer1_pc0_ip.png" alt="PC0 IP Configuration" style="max-width:100%; height:auto;">
+            <p>Example: PC1 IP Configuration screen.</p>
+            <img src="images/layer1_pc1_ip.png" alt="PC1 IP Configuration" style="max-width:100%; height:auto;">
+        </li>
+        <li>From PC0, open the <strong>Command Prompt</strong> (PC0 > Desktop > Command Prompt) and type <code>ping 192.168.1.2</code>.</li>
+        <li><strong>Result:</strong> The ping command will be successful, demonstrating end-to-end connectivity over the correctly configured physical link.
+            <p>Example: Successful ping result from PC0.</p>
+            <img src="images/layer1_ping_success.png" alt="Successful ping from PC0 to PC1" style="max-width:100%; height:auto;">
+        </li>
+    </ol>
+
+    <h3>Conclusion:</h3>
+    <p>This scenario highlights that for direct connections between similar devices (like PC to PC), a <strong>crossover cable</strong> is required. A straight-through cable is used for connecting dissimilar devices (e.g., PC to Switch, Router to Switch). Incorrect cabling is a fundamental Layer 1 issue that must be resolved before higher-layer protocols can function.</p>
+
+    <p>
+    <a href="simulations/layer1_cable_error_scenario.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+</p>
+
+    <p><a href="index.html">Back to Main Guide</a></p>
+</div>
+</body>
+</html>

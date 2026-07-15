@@ -1,0 +1,149 @@
+/* Genel Stil: Body ve Temel Font Ayarları */
+body {
+    font-family: 'Arial', 'Helvetica Neue', Helvetica, sans-serif; /* Profesyonel ve yaygın bir font */
+    line-height: 1.6; /* Okunabilir satır aralığı */
+    margin: 0;
+    padding: 40px; /* Kenar boşlukları */
+    background-color: #f8f9fa; /* Açık gri arka plan */
+    color: #343a40; /* Koyu gri metin rengi */
+}
+
+/* Kapsayıcı: İçeriği Ortalamak ve Sınırlamak İçin */
+.container {
+    max-width: 960px; /* Maksimum genişlik */
+    margin: 0 auto; /* Ortala */
+    background-color: #ffffff; /* Beyaz içerik arka planı */
+    padding: 30px;
+    border-radius: 8px; /* Hafif yuvarlak köşeler */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); /* Hafif gölge efekti */
+}
+
+/* Başlık Stilleri */
+h1, h2, h3, h4, h5, h6 {
+    color: #0056b3; /* Kurumsal mavi tonu */
+    margin-top: 1.8em;
+    margin-bottom: 0.7em;
+    font-weight: 600; /* Daha belirgin başlıklar */
+}
+
+h1 {
+    font-size: 2.8em;
+    text-align: center;
+    padding-bottom: 15px;
+    margin-bottom: 25px;
+    border-bottom: 2px solid #e9ecef; /* Alt çizgi */
+    color: #004085; /* Daha koyu başlık rengi */
+}
+
+h2 {
+    font-size: 2.0em;
+    border-bottom: 1px solid #dee2e6;
+    padding-bottom: 8px;
+    margin-bottom: 1.2em;
+}
+
+h3 {
+    font-size: 1.6em;
+    color: #0069d9;
+}
+
+/* Paragraf Stilleri */
+p {
+    margin-bottom: 1.2em;
+}
+
+/* Bağlantı Stilleri */
+a {
+    color: #007bff; /* Mavi bağlantı rengi */
+    text-decoration: none; /* Altı çizili olmasın */
+    transition: color 0.3s ease; /* Renk değişiminde yumuşak geçiş */
+}
+
+a:hover {
+    color: #0056b3; /* Hover durumunda daha koyu mavi */
+    text-decoration: underline; /* Altı çizili olsun */
+}
+
+/* Liste Stilleri */
+ul, ol {
+    margin-bottom: 1.2em;
+    padding-left: 25px;
+}
+
+ul li, ol li {
+    margin-bottom: 0.6em;
+}
+
+/* Kod Blokları ve Ön-Biçimlendirilmiş Metin */
+pre {
+    background-color: #f1f3f5; /* Hafif gri arka plan */
+    border: 1px solid #ced4da;
+    padding: 18px;
+    border-radius: 6px;
+    overflow-x: auto; /* Uzun kodlar için yatay kaydırma */
+    margin-bottom: 1.5em;
+    font-family: 'Consolas', 'Monaco', monospace; /* Monospace font */
+    font-size: 0.95em;
+    line-height: 1.4;
+}
+
+code {
+    font-family: 'Consolas', 'Monaco', monospace;
+    color: #c82333; /* Kırmızımsı bir ton */
+    background-color: #e9ecef; /* Hafif arka plan */
+    padding: 2px 4px;
+    border-radius: 3px;
+}
+
+pre code {
+    color: #343a40; /* Kod bloklarındaki metin rengi */
+    background-color: transparent; /* Arka plan şeffaf */
+    padding: 0;
+    border-radius: 0;
+}
+
+/* Resim Stilleri */
+img {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 30px auto; /* Üstte ve altta daha fazla boşluk */
+    border: 1px solid #e0e0e0;
+    border-radius: 6px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Yatay Çizgi Stili */
+hr {
+    border: 0;
+    height: 1px;
+    background-color: #dee2e6; /* Hafif gri çizgi */
+    margin: 40px 0;
+}
+
+/* Notlar/Uyarı Kutuları */
+.note {
+    background-color: #e7f3fe; /* Açık mavi arka plan */
+    border-left: 5px solid #007bff; /* Mavi sol kenarlık */
+    padding: 15px 20px;
+    margin-bottom: 1.5em;
+    border-radius: 4px;
+    color: #004085;
+    font-size: 0.95em;
+}
+
+/* Responsive Tasarım Ayarları */
+@media (max-width: 768px) {
+    body {
+        padding: 15px;
+    }
+    .container {
+        padding: 20px;
+    }
+    h1 {
+        font-size: 2em;
+    }
+    h2 {
+        font-size: 1.6em;
+    }
+}

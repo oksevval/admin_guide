@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 11: OSI Layer 2 (Data Link Layer) - Incorrect VLAN Configuration</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Section 11: OSI Layer 2 (Data Link Layer) - Incorrect VLAN Configuration</h1>
+        <p>This guide will create a scenario where devices cannot communicate with each other due to incorrect VLAN assignments on switch ports. We will then demonstrate how to correct this error and restore communication.</p>
+
+        <h3>Problem Name: Incorrect VLAN Configuration</h3>
+        <ul>
+            <li><strong>Layer:</strong> Layer 2 (Data Link Layer)</li>
+            <li><strong>Clear Explanation of the Problem:</strong> Incorrect VLAN configuration occurs when switch ports are assigned to the wrong Virtual Local Area Networks (VLANs). VLANs logically separate devices into different broadcast domains, even if they are physically connected to the same switch. An incorrect VLAN assignment causes devices that should be in the same VLAN to appear in different VLANs, preventing communication.</li>
+            <li><strong>Consequences:</strong>
+                <ul>
+                    <li><strong>Communication Interruption:</strong> Devices in different VLANs cannot communicate directly, even if they are connected to the same physical switch.</li>
+                    <li><strong>Security and Segmentation Compromise:</strong> VLANs enhance security by segmenting the network. Incorrect configuration can compromise this segmentation, potentially allowing unauthorized access.</li>
+                    <li><strong>Network Management Difficulty:</strong> Troubleshooting becomes more challenging because the logical network structure deviates from the physical one.</li>
+                </ul>
+            </li>
+        </ul>
+
+        <h3>Clear Explanation of the Solution:</h3>
+        <ul>
+            <li><strong>Correcting VLAN Assignment:</strong> Assigning the switch ports connected to the communicating devices to their correct VLANs.</li>
+            <li><strong>Understanding Default VLAN:</strong> Switch ports are by default assigned to VLAN 1. For communication across different VLANs, either the ports must be assigned to the same VLAN, or routing (via a Layer 3 device like a router) must be performed.</li>
+            <li><strong>Access Ports:</strong> Switch ports connected to end devices (PCs, servers, etc.) should be assigned to a single VLAN.</li>
+            <li><strong>Trunk Ports:</strong> Switch ports that carry traffic from multiple VLANs (typically between switches or between a switch and a router) should be configured as trunk ports.</li>
+        </ul>
+
+        <h3>Cisco Packet Tracer Simulation Focus:</h3>
+        <p>In this scenario, we will observe how communication between two computers (PC1 and PC2) on the same subnet is disrupted when they are assigned to different VLANs. Afterwards, we will demonstrate how to restore communication by moving PC2's port to the correct VLAN.</p>
+
+        <h3>Step-by-Step Configuration and Simulation:</h3>
+
+        <h4>Part 1: Topology Setup and Initial Configurations</h4>
+        <p><strong>1.1. Topology Setup:</strong></p>
+        <ol>
+            <li>Drag 1x 2960 Switch and 2x PCs (PC1, PC2) onto the Packet Tracer workspace.</li>
+            <li>Connect PC1's FastEthernet0 to Switch's FastEthernet0/1, and PC2's FastEthernet0 to Switch's FastEthernet0/2 using "Copper Straight-Through" cables.</li>
+        </ol>
+        <p>Example: Completed cabling for the initial topology.</p>
+        <img src="images/1.layer2.png" alt="[Image of Completed Cabling]" style="max-width:100%; height:auto;">
+
+        <p><strong>1.2. PC IP Configuration:</strong></p>
+        <ol>
+            <li>Configure PC1 with IP: <code>192.168.1.10</code> and Subnet Mask: <code>255.255.255.0</code>.</li>
+            <li>Configure PC2 with IP: <code>192.168.1.11</code> and Subnet Mask: <code>255.255.255.0</code>.</li>
+        </ol>
+        <p>Example: PC1 and PC2 IP Configuration.</p>
+        <img src="images/2.layer2.png" alt="[Image of PC1 and PC2 IP Configuration]" style="max-width:100%; height:auto;">
+        <img src="images/3.layer2.png" alt="[Image of Completed Cabling]" style="max-width:100%; height:auto;">
+        <h4>Part 2: Creating the Problem (Incorrect VLAN Configuration)</h4>
+        <p><strong>2.1. Creating and Assigning to an Incorrect VLAN:</strong></p>
+        <p>On the Switch CLI, create a new VLAN and assign PC2's port to it:</p>
+        <p>Example: Switch CLI commands to create VLAN 10 and assign Fa0/2.</p>
+        <img src="images/4.layer2.png" alt="[Image of Switch CLI Assigning Fa0/2 to VLAN 10]" style="max-width:100%; height:auto;">
+
+        <p><strong>2.2. Observing Communication Interruption (Ping Test - Failed):</strong></p>
+        <p>From PC1's Command Prompt, ping PC2 (<code>ping 192.168.1.11</code>).</p>
+        <p><strong>Observation:</strong> The ping requests will time out ("Request timed out") or show "Destination Host Unreachable." This happens because PC1 is in VLAN 1 and PC2 is now in VLAN 10, preventing direct Layer 2 communication.</p>
+        <p>Example: PC1 Ping to PC2 (Failed) due to incorrect VLAN assignment.</p>
+        <img src="images/5.layer2.png" alt="[Image of PC1 Ping to PC2 Failed VLAN Issue]" style="max-width:100%; height:auto;">
+
+        <h4>Part 3: Resolving and Verifying the Solution</h4>
+        <p><strong>3.1. Correcting VLAN Assignment:</strong></p>
+        <p>On the Switch CLI, re-assign FastEthernet0/2 to VLAN 1:</p>
+        <p>Example: Switch CLI command to re-assign Fa0/2 to VLAN 1.</p>
+        <img src="images/6.layer2.png" alt="[Image of Switch CLI Correcting VLAN Assignment]" style="max-width:100%; height:auto;">
+
+        <p><strong>3.2. Verifying Restored Communication (Ping Test - Successful):</strong></p>
+        <p>From PC1's Command Prompt, ping PC2 again (<code>ping 192.168.1.11</code>).</p>
+        <p><strong>Observation:</strong> The pings should now be successful ("Reply from..."). This confirms that the VLAN configuration is correct, and communication between PC1 and PC2 has been restored.</p>
+        <p>Example: PC1 Ping to PC2 (Successful) after correcting VLAN.</p>
+        <img src="images/7.layer2.png" alt="[Image of PC1 Ping to PC2 Successful VLAN Fixed]" style="max-width:100%; height:auto;">
+        <img src="images/8.layer2.png" alt="[Image of PC1 Ping to PC2 Successful VLAN Fixede]" style="max-width:100%; height:auto;">
+        <p>This simulation clearly demonstrates the critical role of correct VLAN configuration in Layer 2 networks. Misconfigured VLANs can lead to communication breakdowns, even for devices within the same IP subnet.</p>
+
+        <p>
+            <a href="simulations/layer2_incorrect_vlan_configuration_scenario.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+        </p>
+        <p><a href="index.html">Back to Main Guide</a></p>
+    </div>
+</body>
+</html>

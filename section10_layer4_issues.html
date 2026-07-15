@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 10: OSI Layer 4 (Transport Layer) Issues</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Section 10: OSI Layer 4 (Transport Layer) Issues</h1>
+        <p>The Transport Layer (Layer 4) is responsible for end-to-end communication, segmenting data, and ensuring reliable data transfer between applications. Key protocols here are TCP (Transmission Control Protocol) for reliable, connection-oriented communication, and UDP (User Datagram Protocol) for unreliable, connectionless communication. Issues at this layer often manifest as connection failures, application timeouts, or slow data transfer.</p>
+
+
+        <h2>Troubleshooting Steps:</h2>
+        <ol>
+            <li><strong>Verify Port Status:</strong> On the server, ensure the service is listening on the correct port (e.g., using <code>netstat -an | find "LISTENING"</code> on Windows or <code>netstat -tuln</code> on Linux).</li>
+            <li><strong>Check Firewall Rules:</strong> Review firewall configurations (on both client and server, and network firewalls) to ensure necessary ports are open.</li>
+            <li><strong>Test Connectivity with Tools:</strong> Use <code>telnet [IP] [Port]</code> or <code>nc -vz [IP] [Port]</code> (netcat) from the client to test if a specific port on the server is reachable.</li>
+            <li><strong>Monitor Connection Counts:</strong> On busy servers, monitor TCP connection counts, especially those in TIME_WAIT, SYN_SENT, or ESTABLISHED states, to identify potential port exhaustion.</li>
+            <li><strong>Check Application Logs:</strong> Application-specific logs often provide details about connection failures or timeouts.</li>
+        </ol>
+        <hr>
+    <h2>Practical Scenario: Connection Congestion (TCP Port Exhaustion) Simulation</h2>
+    <h3>Problem Name: TCP Port Exhaustion / Connection Congestion</h3>
+    <p><strong>Layer:</strong> Layer 4 (Transport Layer - TCP)</p>
+    <p><strong>Clear Explanation of the Problem:</strong></p>
+    <p>A server or client operating system uses an "ephemeral port" for each new outgoing TCP connection. These ports are typically high-numbered ports above 1024. A system is limited in the number of outgoing connections it can open concurrently or within a specific time frame because the range of available ephemeral ports is finite, and these ports might need to remain reserved for a period (e.g., in "TIME_WAIT" state) even after the connection closes.</p>
+    <p>If too many new connection requests are made simultaneously or if established connections do not close properly, all available ephemeral ports on the system can become exhausted.</p>
+    <p><strong>Consequences:</strong></p>
+    <ul>
+        <li>The system cannot establish new outgoing TCP connections.</li>
+        <li>Access from this system to other services or servers is cut off.</li>
+        <li>Applications and services start reporting errors like "Connection Failed" or "Destination Unreachable."</li>
+    </ul>
+
+    <p><strong>Clear Explanation of the Solution:</strong></p>
+    <ul>
+        <li><strong>Connection Timeout and Recycling:</strong> Reducing the default port recycling times (e.g., TIME_WAIT duration) in operating system TCP/IP stacks. (Not directly configurable in Packet Tracer, but can be mentioned as an explanation.)</li>
+        <li><strong>Resource Augmentation:</strong> Increasing server resources (RAM, CPU) to handle more connections. (Cannot be simulated in Packet Tracer.)</li>
+        <li><strong>Load Balancing:</strong> Distributing incoming connection requests across multiple servers to reduce the load on a single server. (<strong>Can be simulated in Packet Tracer.</strong>)</li>
+        <li><strong>Connection Pooling:</strong> Applications reusing pre-established connections instead of opening a new one for each request. (Cannot be simulated in Packet Tracer.)</li>
+        <li><strong>Network Device Configuration:</strong> Some network devices (Firewall, Load Balancer) may have session limits. Increasing these limits.</li>
+        <li><strong>Attack Detection/Prevention:</strong> If the problem is due to a DDoS attack, taking measures to prevent the attack.</li>
+    </ul>
+
+    <h3>Cisco Packet Tracer Simulation Focus:</h3>
+    <p>In this scenario, we will observe how a server (HTTP/Web Server) responds to a large number of consecutive connection requests from multiple clients (PCs) simultaneously, and why some connections fail. As a solution, we'll add another server and simulate load balancing (or simply reduce the concentration of requests) to demonstrate that connections return to normal.</p>
+
+    <h3>IP Addressing Scheme:</h3>
+    <ul>
+        <li>Network Segment: <code>192.168.1.0/24</code> (Single VLAN)</li>
+        <li>Switch (SW1): No IP needed for default VLAN 1 (can assign for management).</li>
+        <li><strong>Server1:</strong> <code>192.168.1.10/24</code>, Default Gateway: (None, if single VLAN. Router IP if present)</li>
+        <li><strong>Server2 (For Solution):</strong> <code>192.168.1.11/24</code> (HTTP service also enabled)</li>
+        <li><strong>PC1:</strong> <code>192.168.1.20/24</code></li>
+        <li><strong>PC2:</strong> <code>192.168.1.21/24</code></li>
+        <li>...</li>
+        <li><strong>PCn:</strong> <code>192.168.1.X/24</code> (The more PCs you add, the more pronounced the simulation will be; at least 8-10 PCs are recommended.)</li>
+    </ul>
+    <p>Example: Initial Topology Layout with Devices.</p>
+    <img src="images/layer4.1.png" alt="Packet Tracer Topology Setup for Layer 4 TCP Port Exhaustion" style="max-width:100%; height:auto;">
+
+    <h3>Step-by-Step Configuration and Simulation:</h3>
+
+    <h4>Part 1: Topology Setup and Initial Configurations</h4>
+    <p><strong>1.1. Topology Setup:</strong></p>
+    <ol>
+        <li>Drag 1x 2960 Switch, 1x Server (Server1), and at least 5-6 PCs onto the Packet Tracer workspace.</li>
+        <li>Complete cabling using "Copper Straight-Through" cables as shown in the diagram. Ensure all port lights are green.</li>
+    </ol>
+    <p>Example: Completed cabling for the initial topology.</p>
+    <img src="images/layer4.1.png" alt="Layer 4 Initial Topology Cabling" style="max-width:100%; height:auto;">
+
+    <p><strong>1.2. Server1 IP and HTTP Service Configuration:</strong></p>
+    <ol>
+        <li>Click on Server1 -> Desktop -> IP Configuration.
+            <ul>
+                <li>IP Address: <code>192.168.1.10</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: (Leave empty for this single-VLAN scenario)</li>
+            </ul>
+        </li>
+        <li>Click on Server1 -> Services -> HTTP. Ensure the HTTP service is set to "On". You can review the default <code>index.html</code> page.</li>
+    </ol>
+    <p>Example: Server1 IP Configuration and HTTP Service enabled.</p>
+    <img src="images/layer4.2.png" alt="Server1 IP and HTTP Service Configuration" style="max-width:100%; height:auto;">
+
+    <p><strong>1.3. PC IP Configuration:</strong></p>
+    <ol>
+        <li>Configure each PC with an IP address in the <code>192.168.1.0/24</code> network (e.g., PC1: 192.168.1.20, PC2: 192.168.1.21, etc.). No Default Gateway is needed for this single-VLAN setup.</li>
+    </ol>
+    <p>Example: PC1 IP Configuration (Repeat for all PCs).</p>
+    <img src="images/layer4.3.png" alt="PC IP Configuration" style="max-width:100%; height:auto;">
+    <img src="images/layer4.4.png" alt="PC IP Configurations" style="max-width:100%; height:auto;">
+
+
+    <h4>Part 2: Creating and Observing the Problem (Connection Congestion)</h4>
+    <p><strong>2.1. High Volume of Concurrent Web Access Attempts:</strong></p>
+    <p>Now, let's simulate the connection congestion issue. Open the Web Browser on multiple PCs simultaneously and try to access Server1's web page (<code>192.168.1.10</code>). Try to do this quickly from several PCs at once.</p>
+    <ul>
+        <li>For each PC: Desktop -> Web Browser. Type <code>192.168.1.10</code> and press Enter.</li>
+    </ul>
+    <p><strong>Observation:</strong> You'll likely notice that some PCs successfully load the web page, while others experience delays, fail to load, or display errors like "Request Timed Out" or "Host Unreachable". This is due to the server's ephemeral port limit being hit, or the server simply being overwhelmed by connection requests.</p>
+    <p>Example: Multiple PCs simultaneously attempting web access, showing potential delays/failures.</p>
+    <img src="images/layer4.5.png" alt="Concurrent Web Access Attempts" style="max-width:100%; height:auto;">
+
+    <p><strong>2.2. Simulation Mode and Congested Traffic:</strong></p>
+    <ol>
+        <li>Switch Packet Tracer to Simulation mode (bottom-right of the window).</li>
+        <li>In the "Event List Filters" section, enable only HTTP and TCP protocols.</li>
+        <li>Attempt web access from PCs again. Click "Auto Capture/Play" or "Capture/Forward" repeatedly.</li>
+    </ol>
+    <p><strong>Observation:</strong> You will see a large number of HTTP and TCP envelopes (PDUs) flooding the network, especially around the switch and the server's interface. This visualizes the intense traffic load causing the connection congestion.</p>
+    <p>Example: Simulation mode showing high volume of HTTP/TCP traffic.</p>
+    <img src="images/layer4.6.png" alt="Simulation Mode Congested Traffic" style="max-width:100%; height:auto;">
+
+    <h4>Part 3: Resolving and Verifying the Solution (Load Balancing Simulation)</h4>
+    <p><strong>3.1. Adding and Configuring Server2:</strong></p>
+    <ol>
+        <li>Drag a new Server (Server2) onto the topology and connect it to the Switch (SW1) using a "Copper Straight-Through" cable.</li>
+        <li>Click on Server2 -> Desktop -> IP Configuration.
+            <ul>
+                <li>IP Address: <code>192.168.1.11</code></li>
+                <li>Subnet Mask: <code>255.255.255.0</code></li>
+                <li>Default Gateway: (Leave empty)</li>
+            </ul>
+        </li>
+        <li>Click on Server2 -> Services -> HTTP. Ensure the HTTP service is set to "On" and verify the <code>index.html</code> page.</li>
+    </ol>
+    <p>Example: Server2 added to topology with IP and HTTP service configured.</p>
+    <img src="images/layer4.8.png" alt="Server2 Added and Configured" style="max-width:100%; height:auto;">
+    <img src="images/layer4.7.png" alt="Server2 Added and Configureds" style="max-width:100%; height:auto;">
+
+
+    <p><strong>3.2. Distributing Clients for Load Balancing:</strong></p>
+    <p>To simulate load balancing, direct a portion of your clients to Server1 and the remaining portion to Server2. For instance, have half of your PCs access <code>192.168.1.10</code> and the other half access <code>192.168.1.11</code> via their Web Browsers.</p>
+    <p><strong>Observation:</strong> With the load now distributed across two servers, individual servers are under less strain, reducing the likelihood of port exhaustion. You should observe more consistent and successful web page loads.</p>
+    
+
+    <p><strong>3.3. Successful and Stable Connections:</strong></p>
+    <p>Attempt web access from multiple PCs to both servers concurrently. All web pages should now load smoothly and quickly.</p>
+    <p><strong>Observation:</strong> All web browsers successfully load their respective web pages without errors or significant delays. This confirms that the connection congestion issue has been successfully mitigated by distributing the load.</p>
+
+    <p>This simulation highlights the importance of managing connection resources at Layer 4 and demonstrates a basic principle of load distribution to handle high traffic volumes. While Packet Tracer has limitations, it effectively conveys the concept of TCP port exhaustion and its impact on service availability.</p>
+
+    <p>
+        <a href="simulations/layer4_tcp_port_exhaustion_scenario.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+
+        <p><a href="index.html">Back to Main Guide</a></p>
+    </div>
+</body>
+</html>

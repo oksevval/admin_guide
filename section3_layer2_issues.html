@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Section 3: OSI Layer 2 (Data Link Layer) Issues</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Section 3: OSI Layer 2 (Data Link Layer) Issues</h1>
+        <p>The Data Link Layer (Layer 2) is responsible for reliable node-to-node data transfer, managing physical addressing (MAC addresses), error detection, and controlling access to the physical medium. Common issues at this layer often involve switching, MAC address tables, and the Spanning Tree Protocol (STP).</p>
+
+        <h2>Common Layer 2 Problems:</h2>
+        <ul>
+            <li><strong>MAC Address Table Instability:</strong> Occurs when a switch learns the same MAC address on multiple ports, leading to incorrect frame forwarding.</li>
+            <li><strong>Broadcast Storms:</strong> Excessive broadcast traffic flooding the network, consuming bandwidth and CPU resources on network devices, typically caused by network loops.</li>
+            <li><strong>Network Loops:</strong> Physical paths where frames can endlessly circulate, leading to broadcast storms and MAC address table instability.</li>
+            <li><strong>STP Misconfigurations:</strong> Incorrect Spanning Tree Protocol settings that fail to prevent loops or cause unnecessary port blocking.</li>
+            <li><strong>VLAN Mismatch:</strong> Devices on different VLANs attempting to communicate without a Layer 3 device (router) or proper trunking.</li>
+        </ul>
+<h3>Potential Issues and Solutions:</h3>
+    <ul>
+        <li><strong>Problem 1: I don't see the broadcast storm immediately when I disable STP.</strong>
+            <ul>
+                <li><strong>Reason:</strong> Broadcast traffic density might not build up immediately, or you might not have clicked "Capture/Forward" enough times in Simulation mode.</li>
+                <li><strong>Solution:</strong> In Simulation mode, press the "Auto Capture/Play" button and increase its speed. Wait a moment. To trigger a broadcast, ping a non-existent IP in the network from PC0 (this will trigger an ARP request, and ARP is a broadcast).</li>
+            </ul>
+        </li>
+        <li><strong>Problem 2: The port doesn't immediately become Blocking when I re-enable STP.</strong>
+            <ul>
+                <li><strong>Reason:</strong> STP has a convergence time (approximately 30-50 seconds by default). During this time, ports transition through states like Listening and Learning.</li>
+                <li><strong>Solution:</strong> Wait a few seconds. The port should normally transition to the Blocking state on its own.</li>
+            </ul>
+        </li>
+        <li><strong>Problem 3: I don't understand the root bridge or port states in the <code>show spanning-tree</code> output.</strong>
+            <ul>
+                <li><strong>Reason:</strong> STP output can seem complex initially.</li>
+                <li><strong>Solution:</strong> Look for the "Root ID" and "Bridge ID". The switch with the lowest Bridge ID becomes the root bridge. In the "Interface" section, check each port's "Role" (Root Port, Designated Port, Alternate Port) and "State" (Forwarding, Blocking). The Blocking port is the one preventing the loop.</li>
+            </ul>
+        </li>
+    </ul>
+    <p>This simulation clearly demonstrates the critical role of STP and how disastrous loops can be in Layer 2 networks. Good luck!</p>
+        <ol>
+            <li><strong>Verify STP Status:</strong> Use <code>show spanning-tree</code> commands on switches to identify root bridge, port roles, and states (forwarding, blocking, listening, learning).</li>
+            <li><strong>Check MAC Address Table:</strong> Use <code>show mac address-table</code> to look for flickering entries (same MAC address learned on different ports).</li>
+            <li><strong>Inspect Port Status:</strong> Check physical and logical port status (up/down, errors, duplex mismatch) using <code>show interfaces</code>.</li>
+            <li><strong>Review VLAN Configurations:</strong> Ensure devices are in the correct VLANs and trunk links are properly configured.</li>
+            <li><strong>Monitor Broadcast Traffic:</strong> Look for unusually high broadcast rates that might indicate a loop.</li>
+        </ol>
+
+    <h2>Practical Scenario: Spanning Tree Protocol (STP) Loops and Network Instability Simulation</h2>
+    <p>This scenario aims to demonstrate a broadcast storm and MAC address instability caused by a physical loop in a network. It will then showcase how STP prevents these loops and stabilizes the network.</p>
+
+    <h3>Used Cisco Packet Tracer Devices:</h3>
+    <ul>
+        <li>3x Switches (e.g., 2960 Switch) - Preferably models with at least 24 ports.</li>
+        <li>1x PC (PC0)</li>
+    </ul>
+    <p><strong>Cabling Scheme (Copper Straight-Through):</strong></p>
+    <ul>
+        <li>Switch 1 Fa0/1 &lt;-----&gt; Switch 2 Fa0/1</li>
+        <li>Switch 1 Fa0/2 &lt;-----&gt; Switch 3 Fa0/1</li>
+        <li>Switch 2 Fa0/10 &lt;-----&gt; Switch 3 Fa0/10 (This cable creates the loop!)</li>
+        <li>Switch 2 Fa0/1 &lt;-----&gt; PC0 Fa0</li>
+    </ul>
+
+    <h3>IP Addressing Scheme (Only for PC; no management IP needed for switches):</h3>
+    <p><strong>PC0:</strong></p>
+    <ul>
+        <li>IP Address: <code>192.168.1.10</code></li>
+        <li>Subnet Mask: <code>255.255.255.0</code></li>
+        <li>Default Gateway: (Can be left blank)</li>
+    </ul>
+    <p>Example: Initial Topology Layout with Devices.</p>
+    <img src="images/layer2.1.png" alt="Packet Tracer Topology Setup for Layer 2 STP" style="max-width:100%; height:auto;">
+
+    <h3>Step-by-Step Configuration and Simulation:</h3>
+
+    <h4>Step 1: Create the Topology and Connect Devices</h4>
+    <ol>
+        <li>Drag 3x 2960 Switches and 1x PC onto the Packet Tracer workspace.</li>
+        <li>Connect the devices according to the cabling scheme above. Pay special attention to the connection between Switch 2 and Switch 3 (which forms the loop).</li>
+    </ol>
+
+    <h4>Step 2: Configure the PC</h4>
+    <p>Click on PC0 -> Desktop -> IP Configuration tab.</p>
+    <ul>
+        <li>IP Address: <code>192.168.1.10</code></li>
+        <li>Subnet Mask: <code>255.255.255.0</code></li>
+        <li>Default Gateway: (Leave blank, as we are in the same LAN segment)</li>
+    </ul>
+    <p>Example: PC0 IP Configuration.</p>
+
+    <h4>Step 3: Initial State - STP Enabled and Loop Prevented</h4>
+    <p>In Packet Tracer, STP is enabled by default on switches. Once you complete the cabling, the switches will automatically run STP and prevent the loop.</p>
+    <p><strong>Observation (Link Lights):</strong></p>
+    <ul>
+        <li>Wait a few seconds after connecting the cables. You'll see the switch port lights turn from orange to green.</li>
+        <li>One of the link lights between Switch 2 and Switch 3 (Fa0/10 ports) is expected to remain orange. This indicates that STP has put that port into a **Blocking** state to break the loop.</li>
+    </ul>
+    <p>Example: Cabling with one port in Blocking state (Orange Light).</p>
+    <img src="images/layer2.2.png" alt="STP Blocking Port" style="max-width:100%; height:auto;">
+
+    <p><strong>Verify STP Status:</strong></p>
+    <ul>
+        <li>Click on each switch -> CLI tab.</li>
+        <li>Enter the command: <code>enable</code> -> <code>show spanning-tree</code>.</li>
+    </ul>
+    <p><strong>Observation:</strong> You will see one port in a **Blocking (BLK)** state in the output. For example, Fa0/10 on either Switch 2 or Switch 3 will be in BLK state.</p>
+    <p>Example: CLI output of <code>show spanning-tree</code> showing a Blocking port.</p>
+    <img src="images/layer2.3.png" alt="Show Spanning-Tree Output Blocking" style="max-width:100%; height:auto;">
+
+    <p><strong>Verify Normal Communication:</strong></p>
+    <ul>
+        <li>Click on PC0 -> Desktop -> Command Prompt.</li>
+        <li>Ping itself (to ensure no issues when loop is not present): <code>ping 192.168.1.10</code></li>
+    </ul>
+    <p><strong>Observation:</strong> Pings should be successful. This indicates that the network is currently stable.</p>
+    <p>Example: PC0 Ping Test (Successful) with STP Enabled.</p>
+    <img src="images/layer2.4.png" alt="PC0 Ping Success with STP" style="max-width:100%; height:auto;">
+
+    <h4>Step 4: Create the Problem - Disable STP (Broadcast Storm)</h4>
+    <p>Now, to simulate the loop problem, we will intentionally disable STP.</p>
+    <p><strong>Disable STP on All Switches:</strong></p>
+    <ul>
+        <li>Click on each switch individually -> CLI tab.</li>
+        <li>Enter the following commands:
+            <pre>
+Switch(config)#no spanning-tree vlan 1
+Switch(config)#exit
+            </pre>
+            <p>*(<code>vlan 1</code> is the default VLAN. Since all ports are in this VLAN, this command is sufficient.)*</p>
+        </li>
+        <li>Apply this command on Switch 1, Switch 2, and Switch 3.</li>
+    </ul>
+    <p>Example: CLI command to disable STP on a switch.</p>
+    <img src="images/layer2.5.png" alt="Disable STP Command" style="max-width:100%; height:auto;">
+
+    <p><strong>Observation (Link Lights):</strong></p>
+    <ul>
+        <li>After disabling STP, the port that was previously orange should now turn green. There is now an active physical loop in the network!</li>
+    </ul>
+    <p>Example: All Link Lights Green after STP Disabled (Loop Active).</p>
+    <img src="images/layer2.6.png" alt="All Ports Green Loop Active" style="max-width:100%; height:auto;">
+
+    <p><strong>Observe Broadcast Storm and Network Instability:</strong></p>
+    <p><strong>Switch to Packet Tracer Simulation Mode:</strong></p>
+    <ul>
+        <li>In the bottom right corner of the Packet Tracer window, click the **Simulation** button (next to Realtime).</li>
+        <li>The Simulation Panel will open. In the Event List Filters section, turn off all protocols except **ARP** and **ICMP**.</li>
+    </ul>
+    <p>Example: Packet Tracer Simulation Mode and Filter Settings.</p>
+    <img src="images/layer2.7.png" alt="Simulation Mode Filters" style="max-width:100%; height:auto;">
+
+    <ul>
+        <li>Click on PC0 -> Desktop -> Command Prompt.</li>
+        <li>Try to ping PC0 again (or a non-existent IP in the network, e.g., <code>ping 192.168.1.100</code> to trigger ARP broadcasts): <code>ping 192.168.1.10</code></li>
+    </ul>
+    <p><strong>Observation (In Simulation Mode):</strong></p>
+    <ul>
+        <li>Repeatedly click the **Capture/Forward** button (or press the **Auto Capture/Play** button).</li>
+        <li>You will see green envelopes (broadcast or ARP traffic) rapidly multiplying and constantly moving throughout the network. This is the **broadcast storm**.</li>
+        <p>Example: Broadcast Storm in Simulation Mode (Rapidly multiplying green envelopes).</p>
+
+        <li>Your ping attempts will continue to show "Request timed out" or receive no replies at all. The network is completely saturated, and legitimate traffic cannot be transmitted.</li>
+        <p>Example: PC0 Ping Test (Failed) during Broadcast Storm.</p>
+        <img src="images/layer2.8.png" alt="PC0 Ping Fail Broadcast Storm" style="max-width:100%; height:auto;">
+        <li><strong>MAC Address Table Instability (CLI):</strong> If you repeatedly enter the <code>show mac address-table</code> command on a Router or Switch in Realtime mode, you should see the same MAC address being learned (and constantly changing) from different ports. This is **MAC address table instability**. (It's harder to capture visually in Packet Tracer, but observe it if you can.)</li>
+    </ul>
+
+    <h4>Step 5: Fix the Problem - Re-Enable STP</h4>
+    <p>Now, let's re-enable STP to block the loop.</p>
+    <p><strong>Re-Enable STP on All Switches:</strong></p>
+    <ul>
+        <li>First, switch Packet Tracer back to **Realtime** mode.</li>
+        <li>Click on each switch individually -> CLI tab.</li>
+        <li>Enter the following commands:
+            <pre>
+Switch(config)#spanning-tree vlan 1
+Switch(config)#exit
+            </pre>
+        </li>
+        <li>Apply this command on Switch 1, Switch 2, and Switch 3.</li>
+    </ul>
+    <p>Example: CLI command to re-enable STP on a switch.</p>
+    <img src="images/layer2.10.png" alt="Re-Enable STP Command" style="max-width:100%; height:auto;">
+
+    <p><strong>Observation (Link Lights):</strong></p>
+    <ul>
+        <li>After re-enabling STP, one of the ports forming the loop will turn orange again (entering the Blocking state). This indicates that STP has brought the network back to its stable state.</li>
+    </ul>
+    <p>Example: Port returns to Blocking state (Orange Light) after STP re-enabled.</p>
+    <img src="images/layer2.9.png" alt="Port Blocking After STP Re-enabled" style="max-width:100%; height:auto;">
+
+    <p><strong>Verify Communication is Restored:</strong></p>
+    <ul>
+        <li>Click on PC0 -> Desktop -> Command Prompt.</li>
+        <li>Ping itself again: <code>ping 192.168.1.10</code></li>
+    </ul>
+    <p><strong>Observation:</strong> Your pings should now be successful. The network has become stable, and traffic is flowing smoothly.</p>
+    <p>Example: PC0 Ping Test (Successful) after STP Re-enabled.</p>
+    <img src="images/layer2.11.png" alt="PC0 Ping Success After STP Re-enabled" style="max-width:100%; height:auto;">
+    <p>
+        <a href="simulations/layer2_spanning_tree_protocol_scenario.pkt" download>Download this Packet Tracer Simulation (.pkt)</a>
+    </p>
+</body>
+</html>
+
+        <p><a href="index.html">Back to Main Guide</a></p>
+    </div>
+</body>
+</html>
